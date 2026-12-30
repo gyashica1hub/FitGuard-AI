@@ -1,0 +1,34 @@
+# FitGuard AI — Development Progress Tracker
+
+> **Tagline:** Predict Returns. Understand Customers. Prevent Losses.  
+> **Current Phase:** Phase 5 — Complete (Ready for Phase 6 approval)
+
+## Key Architectural Decisions (Locked in Phase 1)
+- **Architecture:** Modular monolith backend (FastAPI) + Next.js App Router frontend + PostgreSQL + offline reproducible ML/NLP pipelines.
+- **Data Provenance Policy:** Strict separation between `real_public` datasets and `synthetic` operational data with planted anomalies. Never join incompatible datasets row-by-row.
+- **Market Flavor Default:** Indian fashion e-commerce context (INR `₹`, Indian cities/PIN regions, COD vs. UPI/Card), parameterized via env/config.
+- **Visual Design System (Locked — Zero-Blue, Pink-Orange Sunset Mix):** Pitch Obsidian (`#060405` / `#100B0D` / `#1A1215`) + smoked glassmorphism + micro-dot grid + converging **Pink-Orange aurora beams** in **Dark Mode**; crisp Warm Porcelain (`#FBF8F7` / `#FFFFFF`) with deep rose-to-tangerine accents (`#DB2777` → `#EA580C`) in **Light Mode**. Primary mix: **Rose Pink (`#F43F8C` / `#FB7185`) + Sunset Orange (`#F97316` / `#FB923C`)** — strictly **zero blue/cyan/navy**. Semantic data colors: Emerald (`#10B981` safe/savings), Amber (`#F59E0B` warning), Pink/Orange (primary brand & trends), Crimson (`#E11D48` critical loss), Warm Stone (`#8A7B78` neutral). Phase 4 landing page & 3D hero follow this exact visual language.
+- **AI Safety:** Copilot restricted to a read-only PostgreSQL role + `sqlglot` AST allowlist + typed analytical tools + deterministic fallback.
+- **Deployment Target (Phase 15):** Single public Vercel URL (Next.js) + Dockerized FastAPI (Render/Railway) + managed Postgres (Supabase/Neon). Nothing deployed or provisioned yet.
+- **GitHub Workflow Rule:** Commit & push to GitHub after every completed step/change; keep `README.md` deferred until the entire project is complete.
+
+## Phase Checklist
+
+| Phase | Title | Status | Notes |
+| :---: | :--- | :---: | :--- |
+| 1 | Requirements, Architecture & Blueprint | Done | Approved by user |
+| 2 | Repo Initialization & Dev Scaffolding | Done | Monorepo, FastAPI (Py 3.11), Next.js 15.5, Docker, Ruff/ESLint/Prettier/CI verified |
+| 3 | Datasets, Database Schema & SQL Analytics | Done | Public license audit, 20-table Alembic schema, 60k synthetic orders (5 anomalies), SQL views, quality report, 9/9 Pytest pass |
+| 4 | Premium Landing Page, Design System & 3D | Done | Obsidian + Pink-Orange sunset theme, glass navbar/footer, lazy 3D parcel hero + WebGL fallback, aurora beams, 6 public pages, 5-group `/app` shell |
+| 5 | Executive Dashboard & KPIs | Done | KPI dictionary, 4 SQL-backed FastAPI routes, PoP deltas, 10 filters, Recharts dashboard, SQL reconciliation tests |
+| 6 | Return Risk Prediction & Explainable AI | Pending | Awaiting user approval |
+| 7 | AI Size & Fit Recommendation | Pending | Brand charts, rule baseline, cold-start, 3D envelope |
+| 8 | Root Cause Analysis & Smart Alerts | Pending | Mix vs. rate decomposition, stats, anomalies |
+| 9 | Customer Review Intelligence (NLP) | Pending | TF-IDF baseline + optional cached ABSA |
+| 10 | Return Cost Analytics & What-If Simulator | Pending | Zero double-counting, 3-scenario ROI |
+| 11 | Business Action Tracker | Pending | Issue lifecycle, pre/post evaluation |
+| 12 | AI Business Analyst Copilot | Pending | Tool calling, `sqlglot`, read-only DB, Groq/Gemini |
+| 13 | Auth, RBAC, Security & Privacy | Pending | 6 roles, rate limits, audit logs, demo isolation |
+| 14 | Integration, QA, Accessibility & Perf | Pending | Recruiter demo E2E, KPI audit, Lighthouse |
+| 15 | Deployment (Vercel Hybrid) | Pending | Production env, migrations, smoke tests |
+| 16 | Docs, Case Study & Interview Pack | Pending | README, Model Card, SQL/Excel/BI case study |

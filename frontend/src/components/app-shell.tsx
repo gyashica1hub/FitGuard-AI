@@ -1,0 +1,181 @@
+"use client";
+
+import {
+  Activity,
+  BarChart3,
+  Bell,
+  Bot,
+  Calculator,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardCheck,
+  FileText,
+  FlaskConical,
+  Home,
+  MessageSquareText,
+  Ruler,
+  Settings,
+  ShieldAlert,
+  TrendingUp,
+} from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState, type ReactNode } from "react";
+
+import { BrandLogo } from "@/components/brand-logo";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+
+const NAV_GROUPS = [
+  {
+    label: "Overview",
+    items: [
+      { label: "Executive Overview", href: "/app", icon: BarChart3, phase: 5, ready: true },
+      { label: "Return Intelligence", href: "/features", icon: TrendingUp, phase: 5, ready: false },
+    ],
+  },
+  {
+    label: "Intelligence",
+    items: [
+      { label: "Root Cause Analysis", href: "/case-study", icon: Activity, phase: 8, ready: false },
+      { label: "Smart Alerts", href: "/case-study", icon: Bell, phase: 8, ready: false },
+    ],
+  },
+  {
+    label: "Prevention & AI",
+    items: [
+      { label: "Risk Prediction", href: "/features", icon: ShieldAlert, phase: 6, ready: false },
+      { label: "Fit Recommendation", href: "/features", icon: Ruler, phase: 7, ready: false },
+      {
+        label: "Customer Feedback",
+        href: "/features",
+        icon: MessageSquareText,
+        phase: 9,
+        ready: false,
+      },
+      { label: "AI Analyst Copilot", href: "/features", icon: Bot, phase: 12, ready: false },
+    ],
+  },
+  {
+    label: "Finance & Strategy",
+    items: [
+      { label: "Cost Analytics", href: "/features", icon: Calculator, phase: 10, ready: false },
+      {
+        label: "Scenario Simulator",
+        href: "/features",
+        icon: FlaskConical,
+        phase: 10,
+        ready: false,
+      },
+      { label: "Action Tracker", href: "/features", icon: ClipboardCheck, phase: 11, ready: false },
+    ],
+  },
+  {
+    label: "System & Trust",
+    items: [
+      { label: "System Status", href: "/system", icon: Settings, phase: 2, ready: true },
+      {
+        label: "Case Study & Reports",
+        href: "/case-study",
+        icon: FileText,
+        phase: 16,
+        ready: true,
+      },
+    ],
+  },
+];
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const [collapsed, setCollapsed] = useState(false);
+
+  return (
+    <div className="fitguard-stage flex min-h-screen">
+      <aside
+        className={cn(
+          "glass-panel sticky top-0 hidden h-screen shrink-0 flex-col border-y-0 border-l-0 transition-all duration-200 md:flex",
+          collapsed ? "w-[74px]" : "w-64"
+        )}
+      >
+        <div className="flex h-16 items-center justify-between border-b border-[var(--border-subtle)] px-4">
+          <Link href="/" className="overflow-hidden">
+            <BrandLogo showWordmark={!collapsed} />
+          </Link>
+          <button
+            type="button"
+            onClick={() => setCollapsed((prev) => !prev)}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"
+          >
+            {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+          </button>
+        </div>
+
+        <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+          {NAV_GROUPS.map((group) => (
+            <div key={group.label} className="space-y-1">
+              {!collapsed && (
+                <p className="px-2.5 pb-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                  {group.label}
+                </p>
+              )}
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const active = pathname === item.href && item.ready;
+                return (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    title={collapsed ? `${item.label} (Phase ${item.phase})` : undefined}
+                    className={cn(
+                      "flex items-center gap-3 rounded-xl px-2.5 py-2 text-xs font-medium transition",
+                      active
+                        ? "bg-[var(--accent-soft)] text-[var(--accent-primary)]"
+                        : "text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"
+                    )}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" />
+                    {!collapsed && (
+                      <>
+                        <span className="flex-1 truncate">{item.label}</span>
+                        {!item.ready && (
+                          <span className="font-mono text-[10px] opacity-65">P{item.phase}</span>
+                        )}
+                      </>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+
+        <div className="border-t border-[var(--border-subtle)] p-3">
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"
+          >
+            <Home className="h-4 w-4 shrink-0" />
+            {!collapsed && <span>Back to Landing</span>}
+          </Link>
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="glass-pill sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-x-0 border-t-0 px-6">
+          <div className="flex items-center gap-3">
+            <span className="md:hidden">
+              <BrandLogo />
+            </span>
+            <Badge variant="amber">Demo Mode · Synthetic Data</Badge>
+          </div>
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+          </div>
+        </header>
+        <main className="mx-auto w-full max-w-6xl flex-1 p-6 sm:p-8">{children}</main>
+      </div>
+    </div>
+  );
+}

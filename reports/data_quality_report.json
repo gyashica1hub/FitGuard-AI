@@ -1,0 +1,99 @@
+{
+  "generated_at": "2026-12-29T08:00:53.994069+00:00",
+  "data_source": "synthetic",
+  "dialect": "sqlite",
+  "row_counts": {
+    "users": 6,
+    "brands": 6,
+    "categories": 8,
+    "products": 40,
+    "product_variants": 480,
+    "size_charts": 240,
+    "customers": 12000,
+    "customer_measurements": 5427,
+    "warehouses": 4,
+    "orders": 60000,
+    "order_items": 78759,
+    "shipments": 60000,
+    "return_reasons": 10,
+    "returns": 21127,
+    "reviews": 28287,
+    "cost_assumptions": 1
+  },
+  "integrity_checks": {
+    "duplicate_order_numbers": 0,
+    "duplicate_skus": 0,
+    "negative_order_amounts": 0,
+    "discount_exceeds_gross": 0,
+    "refund_exceeds_line_paid": 0,
+    "return_before_delivery": 0,
+    "delivery_before_order": 0,
+    "synthetic_provenance_coverage_orders": 60000
+  },
+  "all_integrity_checks_passed": true,
+  "dataset_summary": {
+    "total_orders": 60000,
+    "delivered_orders": 57536,
+    "cancelled_orders": 2464,
+    "min_order_date": "2025-07-02",
+    "max_order_date": "2026-12-28",
+    "delivered_order_items": 75486,
+    "returned_items": 21127,
+    "item_return_rate_pct": 27.99,
+    "actual_cost_basis_pct": 64.95,
+    "gross_line_revenue_inr": 161940651.84,
+    "total_refunds_inr": 44791605.36,
+    "incremental_return_handling_cost_inr": 3200806.6,
+    "recovered_inventory_value_inr": 15994976.58
+  },
+  "planted_anomaly_verification": {
+    "SC-01_urbansutra_slim_ml": {
+      "baseline_rate_pct": 30.06,
+      "baseline_n": 3051,
+      "post_rate_pct": 54.79,
+      "post_n": 721,
+      "z_score": 12.539,
+      "p_value": 0.0
+    },
+    "SC-02_wh_mum_swiftroute": {
+      "baseline_rate_pct": 26.52,
+      "baseline_avg_delay_days": 0.37,
+      "baseline_n": 4513,
+      "post_rate_pct": 46.85,
+      "post_avg_delay_days": 3.51,
+      "post_n": 1744,
+      "z_score": 15.428,
+      "p_value": 0.0
+    },
+    "SC-05_mitti_cod_mix_shift_breakdown": [
+      {
+        "window": "post",
+        "is_cod": false,
+        "items": 2160,
+        "returns": 553,
+        "return_rate_pct": 25.6
+      },
+      {
+        "window": "post",
+        "is_cod": true,
+        "items": 3240,
+        "returns": 1380,
+        "return_rate_pct": 42.59
+      },
+      {
+        "window": "pre",
+        "is_cod": false,
+        "items": 5615,
+        "returns": 1105,
+        "return_rate_pct": 19.68
+      },
+      {
+        "window": "pre",
+        "is_cod": true,
+        "items": 2182,
+        "returns": 715,
+        "return_rate_pct": 32.77
+      }
+    ]
+  }
+}
