@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertTriangle, CheckCircle2, ShieldAlert, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -16,6 +16,7 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { CustomSelect } from "@/components/ui/custom-select";
+import { fetchDashboardFilters } from "@/lib/dashboard-api";
 import {
   predictOrderRisk,
   type RiskPredictionRequest,
@@ -87,6 +88,22 @@ export function RiskPredictionClient() {
   const [result, setResult] = useState<RiskPredictionResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [brandOptions, setBrandOptions] = useState<{ value: string; label: string }[]>([
+    { value: "BR-URS", label: "UrbanSutra" },
+    { value: "BR-KYT", label: "Kaya Thread" },
+    { value: "BR-DCD", label: "Deccan Drape" },
+    { value: "BR-VSL", label: "Vastra Loom" },
+    { value: "BR-NRW", label: "NoirWeave" },
+    { value: "BR-MTC", label: "Mitti & Co." },
+  ]);
+
+  useEffect(() => {
+    fetchDashboardFilters()
+      .then((f) => {
+        if (f.brands.length > 0) setBrandOptions(f.brands);
+      })
+      .catch(() => {});
+  }, []);
 
   const runPrediction = async (payload: RiskPredictionRequest = form) => {
     setLoading(true);
@@ -166,14 +183,7 @@ export function RiskPredictionClient() {
                 ariaLabel="Brand"
                 value={form.brand_code}
                 onChange={(val) => update("brand_code", val)}
-                options={[
-                  { value: "BR-URS", label: "UrbanSutra" },
-                  { value: "BR-KYT", label: "Kaya Thread" },
-                  { value: "BR-DCD", label: "Deccan Drape" },
-                  { value: "BR-VSL", label: "Vastra Loom" },
-                  { value: "BR-NRW", label: "NoirWeave" },
-                  { value: "BR-MTC", label: "Mitti & Co." },
-                ]}
+                options={brandOptions}
               />
             </div>
 

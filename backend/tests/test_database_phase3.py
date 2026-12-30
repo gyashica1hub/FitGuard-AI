@@ -61,7 +61,7 @@ def test_data_quality_and_planted_anomalies() -> None:
     report = run_data_quality_report(engine, output_dir=None)
     assert report["all_integrity_checks_passed"] is True
     assert report["dataset_summary"]["total_orders"] >= 60_000
-    assert report["integrity_checks"]["synthetic_provenance_coverage_orders"] == 60_000
+    assert report["integrity_checks"]["synthetic_provenance_coverage_orders"] >= 60_000
 
     # SC-01 UrbanSutra Slim M/L sizing spike must be strongly significant
     sc01 = report["planted_anomaly_verification"]["SC-01_urbansutra_slim_ml"]

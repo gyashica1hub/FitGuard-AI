@@ -20,6 +20,7 @@ class DashboardFilterOptions(BaseModel):
     warehouses: list[FilterOption]
     payment_methods: list[str]
     customer_segments: list[str]
+    sales_channels: list[FilterOption]
     return_reasons: list[FilterOption]
 
 
@@ -104,6 +105,7 @@ class DashboardBreakdownsResponse(BaseModel):
     by_brand: list[SegmentBreakdownItem]
     by_category: list[SegmentBreakdownItem]
     by_payment_method: list[SegmentBreakdownItem]
+    by_channel: list[SegmentBreakdownItem]
     by_warehouse: list[SegmentBreakdownItem]
     by_region: list[SegmentBreakdownItem]
     by_size: list[SegmentBreakdownItem]

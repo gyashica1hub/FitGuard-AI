@@ -108,11 +108,26 @@ function autoMatchHeaders(headers: string[]): Record<string, string> {
   return matched;
 }
 
+const SOURCE_CHANNEL_OPTIONS = [
+  { value: "upload", label: "General CSV Upload" },
+  { value: "shopify", label: "Shopify Store Export" },
+  { value: "myntra_export", label: "Myntra Seller Export" },
+  { value: "flipkart_export", label: "Flipkart Seller Hub" },
+  { value: "meesho_export", label: "Meesho Supplier Panel" },
+  { value: "amazon_export", label: "Amazon Fashion Export" },
+  { value: "ajio_export", label: "AJIO Partner Export" },
+  { value: "nykaa_export", label: "Nykaa Fashion Export" },
+  { value: "d2c_web", label: "Direct D2C Website" },
+  { value: "mobile_app", label: "Mobile App" },
+  { value: "social_commerce", label: "Social Commerce" },
+];
+
 export function DataImportClient() {
   const [summary, setSummary] = useState<ImportSummary | null>(null);
   const [report, setReport] = useState<UploadReport | null>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [salesChannel, setSalesChannel] = useState("shopify");
 
   // Smart column mapper state (activated only when uploaded CSV headers differ)
   const [pendingFile, setPendingFile] = useState<File | null>(null);
@@ -135,6 +150,7 @@ export function DataImportClient() {
     try {
       const formData = new FormData();
       formData.append("file", file);
+      formData.append("sales_channel", salesChannel);
       if (map && Object.keys(map).length > 0) {
         formData.append("column_map", JSON.stringify(map));
       }
@@ -286,6 +302,26 @@ export function DataImportClient() {
           </div>
         </section>
       )}
+
+      {/* Source Shopping App / Channel selector */}
+      <section className="glass-panel flex flex-wrap items-center justify-between gap-4 rounded-2xl p-4 sm:p-5">
+        <div className="space-y-0.5">
+          <p className="text-xs font-semibold text-[var(--text-primary)]">
+            Source Shopping App / Export Channel
+          </p>
+          <p className="text-[11px] text-[var(--text-secondary)]">
+            Tag where your real CSV came from. Marketplace labels apply strictly to your uploaded
+            data—demo metrics always use fictional brands.
+          </p>
+        </div>
+        <CustomSelect
+          ariaLabel="Source shopping app or export channel"
+          value={salesChannel}
+          onChange={setSalesChannel}
+          className="min-w-[230px]"
+          options={SOURCE_CHANNEL_OPTIONS}
+        />
+      </section>
 
       {/* Upload Dropzone */}
       <label className="glass-panel flex cursor-pointer flex-col items-center justify-center gap-3 rounded-3xl border-dashed border-[var(--accent-primary)]/45 p-10 text-center transition hover:border-[var(--accent-primary)]">

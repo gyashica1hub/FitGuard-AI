@@ -15,6 +15,7 @@ export interface DashboardFilterOptions {
   warehouses: FilterOption[];
   payment_methods: string[];
   customer_segments: string[];
+  sales_channels: FilterOption[];
   return_reasons: FilterOption[];
 }
 
@@ -99,6 +100,7 @@ export interface DashboardBreakdownsResponse {
   by_brand: SegmentBreakdownItem[];
   by_category: SegmentBreakdownItem[];
   by_payment_method: SegmentBreakdownItem[];
+  by_channel: SegmentBreakdownItem[];
   by_warehouse: SegmentBreakdownItem[];
   by_region: SegmentBreakdownItem[];
   by_size: SegmentBreakdownItem[];
@@ -116,6 +118,7 @@ export interface DashboardQuery {
   warehouse_code?: string;
   payment_method?: string;
   customer_segment?: string;
+  sales_channel?: string;
   reason_code?: string;
 }
 

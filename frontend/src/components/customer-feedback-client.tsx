@@ -6,6 +6,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 
 import { Badge } from "@/components/ui/badge";
 import { CustomSelect } from "@/components/ui/custom-select";
+import { fetchDashboardFilters } from "@/lib/dashboard-api";
 import {
   classifyReview,
   fetchNlpEvaluation,
@@ -34,8 +35,15 @@ export function CustomerFeedbackClient() {
   const [sampleText, setSampleText] = useState(
     "Ordered my usual size M kurta but chest and shoulders feel way too tight."
   );
+  const [brands, setBrands] = useState<{ value: string; label: string }[]>([]);
   const [clsResult, setClsResult] = useState<ClassifyReviewResult | null>(null);
   const [classifying, setClassifying] = useState(false);
+
+  useEffect(() => {
+    fetchDashboardFilters()
+      .then((f) => setBrands(f.brands))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     fetchReviewsOverview(brandCode)
@@ -93,15 +101,7 @@ export function CustomerFeedbackClient() {
           onChange={setBrandCode}
           className="min-w-[165px]"
           triggerClassName="bg-[var(--surface-card)]"
-          options={[
-            { value: "", label: "All Brands" },
-            { value: "BR-URS", label: "UrbanSutra" },
-            { value: "BR-KYT", label: "Kaya Thread" },
-            { value: "BR-DCD", label: "Deccan Drape" },
-            { value: "BR-VSL", label: "Vastra Loom" },
-            { value: "BR-NRW", label: "NoirWeave" },
-            { value: "BR-MTC", label: "Mitti & Co." },
-          ]}
+          options={[{ value: "", label: "All Brands" }, ...brands]}
         />
       </div>
 

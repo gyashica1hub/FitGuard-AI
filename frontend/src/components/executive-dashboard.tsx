@@ -392,6 +392,16 @@ export function ExecutiveDashboard() {
             ]}
           />
           <CustomSelect
+            ariaLabel="Filter by sales channel"
+            value={query.sales_channel ?? ""}
+            onChange={(val) => updateFilter("sales_channel", val)}
+            options={[
+              { value: "", label: "All Channels" },
+              ...(options?.sales_channels.map((ch) => ({ value: ch.value, label: ch.label })) ??
+                []),
+            ]}
+          />
+          <CustomSelect
             ariaLabel="Filter by return reason"
             value={query.reason_code ?? ""}
             onChange={(val) => updateFilter("reason_code", val)}

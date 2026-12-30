@@ -260,10 +260,26 @@ def _resolve_reason(db: Session, reason_text: str) -> ReturnReason:
     return next((r for r in all_reasons if r.code == "CHANGED_MIND"), all_reasons[0])
 
 
+ALLOWED_UPLOAD_CHANNELS: tuple[str, ...] = (
+    "upload",
+    "shopify",
+    "myntra_export",
+    "flipkart_export",
+    "meesho_export",
+    "amazon_export",
+    "ajio_export",
+    "nykaa_export",
+    "d2c_web",
+    "mobile_app",
+    "social_commerce",
+)
+
+
 def import_orders_csv(
     db: Session,
     content_bytes: bytes,
     column_map: dict[str, str] | None = None,
+    sales_channel: str | None = None,
 ) -> dict[str, Any]:
     """Validate and ingest a retailer CSV into FitGuard AI (`data_source = 'user_upload'`).
 
@@ -389,6 +405,16 @@ def import_orders_csv(
         unit_mrp = round(unit_price / max(0.05, 1.0 - discount_pct / 100.0), 2)
         unit_disc = round(unit_mrp - unit_price, 2)
 
+        default_channel = (
+            sales_channel.strip().lower()
+            if sales_channel and sales_channel.strip().lower() in ALLOWED_UPLOAD_CHANNELS
+            else "upload"
+        )
+        row_channel = (row.get("sales_channel") or "").strip().lower()
+        resolved_channel = (
+            row_channel if row_channel in ALLOWED_UPLOAD_CHANNELS else default_channel
+        )
+
         order = Order(
             order_number=order_num,
             customer_id=cust.id,
@@ -399,7 +425,7 @@ def import_orders_csv(
             discount_amount=unit_disc,
             net_amount=unit_price,
             promised_delivery_days=4,
-            sales_channel="upload",
+            sales_channel=resolved_channel,
             is_festival_sale=False,
             data_source="user_upload",
         )

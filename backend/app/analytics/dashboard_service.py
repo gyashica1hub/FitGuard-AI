@@ -21,6 +21,23 @@ from app.schemas.dashboard import (
     TrendPoint,
 )
 
+CHANNEL_LABELS: dict[str, str] = {
+    "mobile_app": "Mobile App (Demo)",
+    "web": "D2C Website (Demo)",
+    "mweb": "Mobile Web (Demo)",
+    "marketplace_hub": "Marketplace Hub (Demo)",
+    "social_commerce": "Social Commerce (Demo)",
+    "upload": "CSV Upload (General)",
+    "shopify": "Shopify Export (Uploaded)",
+    "myntra_export": "Myntra Seller Export (Uploaded)",
+    "flipkart_export": "Flipkart Seller Hub (Uploaded)",
+    "meesho_export": "Meesho Supplier (Uploaded)",
+    "amazon_export": "Amazon Fashion Export (Uploaded)",
+    "ajio_export": "AJIO Partner Export (Uploaded)",
+    "nykaa_export": "Nykaa Fashion Export (Uploaded)",
+    "d2c_web": "Direct D2C Web (Uploaded)",
+}
+
 
 @dataclass(frozen=True)
 class DashboardFilters:
@@ -37,6 +54,7 @@ class DashboardFilters:
     warehouse_code: str | None = None
     payment_method: str | None = None
     customer_segment: str | None = None
+    sales_channel: str | None = None
     reason_code: str | None = None
 
 
@@ -87,6 +105,9 @@ def _build_where_clause(
     if filters.customer_segment:
         clauses.append("v.customer_segment = :customer_segment")
         params["customer_segment"] = filters.customer_segment
+    if filters.sales_channel:
+        clauses.append("v.sales_channel = :sales_channel")
+        params["sales_channel"] = filters.sales_channel
     if include_reason and filters.reason_code:
         clauses.append("v.return_reason_code = :reason_code")
         params["reason_code"] = filters.reason_code
@@ -161,6 +182,12 @@ def get_filter_options(conn: Connection) -> DashboardFilterOptions:
         str(r[0])
         for r in conn.execute(text("SELECT DISTINCT segment FROM customers ORDER BY segment")).all()
     ]
+    sales_channels = [
+        FilterOption(value=str(r[0]), label=CHANNEL_LABELS.get(str(r[0]), str(r[0])))
+        for r in conn.execute(
+            text("SELECT DISTINCT sales_channel FROM orders ORDER BY sales_channel")
+        ).all()
+    ]
 
     return DashboardFilterOptions(
         min_date=date.fromisoformat(str(bounds["min_d"])),
@@ -172,6 +199,7 @@ def get_filter_options(conn: Connection) -> DashboardFilterOptions:
         warehouses=warehouses,
         payment_methods=payment_methods,
         customer_segments=customer_segments,
+        sales_channels=sales_channels,
         return_reasons=reasons,
     )
 
@@ -666,6 +694,19 @@ def get_breakdowns(conn: Connection, filters: DashboardFilters) -> DashboardBrea
             conn, where_sql, params, "v.category_name", "v.category_code"
         ),
         by_payment_method=_segment_breakdown(conn, where_sql, params, "v.payment_method"),
+        by_channel=[
+            SegmentBreakdownItem(
+                label=CHANNEL_LABELS.get(item.label, item.label),
+                sublabel=item.label,
+                delivered_items=item.delivered_items,
+                returned_items=item.returned_items,
+                return_rate_pct=item.return_rate_pct,
+                delivered_revenue_inr=item.delivered_revenue_inr,
+                net_return_economic_loss_inr=item.net_return_economic_loss_inr,
+                avg_delay_days=item.avg_delay_days,
+            )
+            for item in _segment_breakdown(conn, where_sql, params, "v.sales_channel")
+        ],
         by_warehouse=_segment_breakdown(
             conn, where_sql, params, "v.warehouse_code", "v.warehouse_name"
         ),

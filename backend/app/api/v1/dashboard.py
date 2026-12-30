@@ -36,6 +36,7 @@ def _parse_filters(
     warehouse_code: str | None = Query(default=None),
     payment_method: str | None = Query(default=None),
     customer_segment: str | None = Query(default=None),
+    sales_channel: str | None = Query(default=None),
     reason_code: str | None = Query(default=None),
 ) -> DashboardFilters:
     return DashboardFilters(
@@ -50,6 +51,7 @@ def _parse_filters(
         warehouse_code=warehouse_code or None,
         payment_method=payment_method or None,
         customer_segment=customer_segment or None,
+        sales_channel=sales_channel or None,
         reason_code=reason_code or None,
     )
 
