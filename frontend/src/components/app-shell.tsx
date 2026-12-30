@@ -52,7 +52,13 @@ const NAV_GROUPS = [
         phase: 6,
         ready: true,
       },
-      { label: "Fit Recommendation", href: "/features", icon: Ruler, phase: 7, ready: false },
+      {
+        label: "Fit Recommendation",
+        href: "/app/fit-recommendation",
+        icon: Ruler,
+        phase: 7,
+        ready: true,
+      },
       {
         label: "Customer Feedback",
         href: "/features",
