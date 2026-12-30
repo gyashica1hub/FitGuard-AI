@@ -1,7 +1,7 @@
 # FitGuard AI — Development Progress Tracker
 
 > **Tagline:** Predict Returns. Understand Customers. Prevent Losses.  
-> **Current Phase:** Phase 5 — Complete (Ready for Phase 6 approval)
+> **Current Phase:** Phase 6 — Complete (Ready for Phase 7 approval)
 
 ## Key Architectural Decisions (Locked in Phase 1)
 - **Architecture:** Modular monolith backend (FastAPI) + Next.js App Router frontend + PostgreSQL + offline reproducible ML/NLP pipelines.
@@ -21,8 +21,8 @@
 | 3 | Datasets, Database Schema & SQL Analytics | Done | Public license audit, 20-table Alembic schema, 60k synthetic orders (5 anomalies), SQL views, quality report, 9/9 Pytest pass |
 | 4 | Premium Landing Page, Design System & 3D | Done | Obsidian + Pink-Orange sunset theme, glass navbar/footer, lazy 3D parcel hero + WebGL fallback, aurora beams, 6 public pages, 5-group `/app` shell |
 | 5 | Executive Dashboard & KPIs | Done | KPI dictionary, 4 SQL-backed FastAPI routes, PoP deltas, 10 filters, Recharts dashboard, SQL reconciliation tests |
-| 6 | Return Risk Prediction & Explainable AI | Pending | Awaiting user approval |
-| 7 | AI Size & Fit Recommendation | Pending | Brand charts, rule baseline, cold-start, 3D envelope |
+| 6 | Return Risk Prediction & Explainable AI | Done | Chronological zero-leakage split, 4 models trained (RF champ PR-AUC 0.4684, ROC-AUC 0.6384), Platt calibration, SHAP API, `/app/risk-prediction` & `/app/model-performance` |
+| 7 | AI Size & Fit Recommendation | Pending | Awaiting user approval |
 | 8 | Root Cause Analysis & Smart Alerts | Pending | Mix vs. rate decomposition, stats, anomalies |
 | 9 | Customer Review Intelligence (NLP) | Pending | TF-IDF baseline + optional cached ABSA |
 | 10 | Return Cost Analytics & What-If Simulator | Pending | Zero double-counting, 3-scenario ROI |

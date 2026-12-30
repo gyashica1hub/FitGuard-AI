@@ -11,9 +11,7 @@ MODULES: list[ModuleReadiness] = [
     ModuleReadiness(
         id="executive", name="Executive Intelligence Dashboard", phase=5, status="ready"
     ),
-    ModuleReadiness(
-        id="risk", name="Intelligent Return Risk Prediction", phase=6, status="planned"
-    ),
+    ModuleReadiness(id="risk", name="Intelligent Return Risk Prediction", phase=6, status="ready"),
     ModuleReadiness(id="fit", name="AI Size & Fit Recommendation", phase=7, status="planned"),
     ModuleReadiness(id="rca", name="Return Root Cause Analysis Engine", phase=8, status="planned"),
     ModuleReadiness(
@@ -42,6 +40,6 @@ def get_app_meta() -> AppMetaResponse:
         market_currency=settings.market_currency,
         market_locale=settings.market_locale,
         demo_mode_enabled=settings.demo_mode_enabled,
-        current_phase=5,
+        current_phase=6,
         modules=MODULES,
     )

@@ -45,7 +45,13 @@ const NAV_GROUPS = [
   {
     label: "Prevention & AI",
     items: [
-      { label: "Risk Prediction", href: "/features", icon: ShieldAlert, phase: 6, ready: false },
+      {
+        label: "Risk Prediction",
+        href: "/app/risk-prediction",
+        icon: ShieldAlert,
+        phase: 6,
+        ready: true,
+      },
       { label: "Fit Recommendation", href: "/features", icon: Ruler, phase: 7, ready: false },
       {
         label: "Customer Feedback",
@@ -74,6 +80,13 @@ const NAV_GROUPS = [
   {
     label: "System & Trust",
     items: [
+      {
+        label: "Model Performance",
+        href: "/app/model-performance",
+        icon: TrendingUp,
+        phase: 6,
+        ready: true,
+      },
       { label: "System Status", href: "/system", icon: Settings, phase: 2, ready: true },
       {
         label: "Case Study & Reports",
