@@ -12,21 +12,40 @@ import {
   FileText,
   FlaskConical,
   Home,
+  LogIn,
+  LogOut,
   MessageSquareText,
   Ruler,
   Settings,
   ShieldAlert,
+  ShieldCheck,
   TrendingUp,
   UploadCloud,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { BrandLogo } from "@/components/brand-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
+import { getApiBaseUrl } from "@/lib/api";
 import { cn } from "@/lib/utils";
+
+interface SessionUser {
+  id: number;
+  email: string;
+  full_name: string;
+  role: string;
+  permissions?: string[];
+}
+
+function formatRoleLabel(role: string): string {
+  return role
+    .split("_")
+    .map((part) => (part ? part[0].toUpperCase() + part.slice(1) : ""))
+    .join(" ");
+}
 
 const NAV_GROUPS = [
   {
@@ -128,7 +147,56 @@ const NAV_GROUPS = [
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
+  const [user, setUser] = useState<SessionUser | null>(null);
+
+  useEffect(() => {
+    const token = window.localStorage.getItem("fitguard_token");
+    const cached = window.localStorage.getItem("fitguard_user");
+    if (!token) {
+      setUser(null);
+      return;
+    }
+    if (cached) {
+      try {
+        setUser(JSON.parse(cached) as SessionUser);
+      } catch {
+        setUser(null);
+      }
+    }
+    // Verify token against backend so expired/revoked sessions drop back to Demo Mode
+    let cancelled = false;
+    fetch(`${getApiBaseUrl()}/auth/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    })
+      .then(async (res) => {
+        if (cancelled) return;
+        if (!res.ok) {
+          window.localStorage.removeItem("fitguard_token");
+          window.localStorage.removeItem("fitguard_user");
+          setUser(null);
+          return;
+        }
+        const verified = (await res.json()) as SessionUser;
+        window.localStorage.setItem("fitguard_user", JSON.stringify(verified));
+        setUser(verified);
+      })
+      .catch(() => {
+        // Keep cached display state when backend is temporarily unreachable
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [pathname]);
+
+  const handleSignOut = () => {
+    window.localStorage.removeItem("fitguard_token");
+    window.localStorage.removeItem("fitguard_user");
+    setUser(null);
+    router.refresh();
+  };
 
   return (
     <div className="fitguard-stage flex min-h-screen">
@@ -204,13 +272,45 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="glass-pill sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-x-0 border-t-0 px-6">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
             <span className="md:hidden">
               <BrandLogo />
             </span>
-            <Badge variant="amber">Demo Mode · Synthetic Data</Badge>
+            {user ? (
+              <div className="flex min-w-0 items-center gap-2">
+                <Badge variant="emerald" className="truncate">
+                  <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">
+                    {user.full_name} · {formatRoleLabel(user.role)}
+                  </span>
+                </Badge>
+                <span className="hidden font-mono text-[10px] text-[var(--text-secondary)] sm:inline">
+                  Demo &amp; Uploaded Data
+                </span>
+              </div>
+            ) : (
+              <Badge variant="amber">Demo Mode · Synthetic Data</Badge>
+            )}
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2.5">
+            {user ? (
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition hover:border-semantic-rose/50 hover:text-semantic-rose"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Sign Out</span>
+              </button>
+            ) : (
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+              >
+                <LogIn className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+                <span className="hidden sm:inline">Sign In</span>
+              </Link>
+            )}
             <ThemeToggle />
           </div>
         </header>
