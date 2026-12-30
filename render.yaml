@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: fitguard-ai-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: INFO
+      - key: MARKET_CURRENCY
+        value: INR
+      - key: MARKET_LOCALE
+        value: en-IN
+      - key: DEMO_MODE_ENABLED
+        value: "true"
+      - key: CORS_ORIGINS
+        value: http://localhost:3000
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: LLM_PROVIDER
+        value: none
