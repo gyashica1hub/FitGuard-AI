@@ -14,6 +14,7 @@ import {
 } from "recharts";
 
 import { FitEnvelopeStage } from "@/components/fit-envelope-stage";
+import { FitStorefrontWidget } from "@/components/fit-storefront-widget";
 import { Badge } from "@/components/ui/badge";
 import { CustomSelect } from "@/components/ui/custom-select";
 import {
@@ -330,6 +331,12 @@ export function FitRecommendationClient() {
           )}
         </section>
       </div>
+
+      {/* Embeddable Storefront Fit Widget Preview */}
+      <FitStorefrontWidget
+        product={catalog.find((p) => p.product_id === productId)}
+        result={result}
+      />
 
       {/* Transparent Validation Card */}
       {validation && (
