@@ -18,7 +18,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.11"
 
       - name: Install dependencies
         run: |
@@ -30,6 +30,20 @@ jobs:
 
       - name: Ruff format check
         run: ruff format --check app tests
+
+      - name: Run database migrations
+        run: alembic upgrade head
+
+      - name: Seed deterministic synthetic dataset
+        working-directory: .
+        run: python scripts/generate_and_seed.py --reset --no-csv
+
+      - name: Apply analytical SQL views
+        working-directory: .
+        run: python scripts/apply_views.py
+
+      - name: Train return risk ML bundle
+        run: python -m app.ml.train
 
       - name: Pytest
         run: pytest
