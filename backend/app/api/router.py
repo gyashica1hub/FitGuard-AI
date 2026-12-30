@@ -10,6 +10,7 @@ from app.api.v1 import (
     dashboard,
     fit,
     health,
+    imports,
     meta,
     rca,
     reviews,
@@ -29,3 +30,4 @@ api_v1_router.include_router(reviews.router)
 api_v1_router.include_router(costs.router)
 api_v1_router.include_router(actions.router)
 api_v1_router.include_router(copilot.router)
+api_v1_router.include_router(imports.router)

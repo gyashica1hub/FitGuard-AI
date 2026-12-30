@@ -17,6 +17,7 @@ import {
   Settings,
   ShieldAlert,
   TrendingUp,
+  UploadCloud,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -111,6 +112,14 @@ const NAV_GROUPS = [
         phase: 6,
         ready: true,
       },
+      {
+        label: "CSV Data Import",
+        href: "/app/data-import",
+        icon: UploadCloud,
+        phase: 17,
+        ready: true,
+      },
+      { label: "CSV Data Import", href: "/app/data-import", icon: UploadCloud, phase: 17, ready: true },
       { label: "Reports & Docs", href: "/app/reports", icon: FileText, phase: 14, ready: true },
       { label: "Settings & RBAC", href: "/app/settings", icon: Settings, phase: 13, ready: true },
       { label: "System Status", href: "/system", icon: Activity, phase: 2, ready: true },
