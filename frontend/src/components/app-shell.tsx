@@ -32,7 +32,7 @@ const NAV_GROUPS = [
     label: "Overview",
     items: [
       { label: "Executive Overview", href: "/app", icon: BarChart3, phase: 5, ready: true },
-      { label: "Return Intelligence", href: "/features", icon: TrendingUp, phase: 5, ready: false },
+      { label: "Guided Demo (3 min)", href: "/app/demo", icon: TrendingUp, phase: 14, ready: true },
     ],
   },
   {
@@ -111,14 +111,9 @@ const NAV_GROUPS = [
         phase: 6,
         ready: true,
       },
-      { label: "System Status", href: "/system", icon: Settings, phase: 2, ready: true },
-      {
-        label: "Case Study & Reports",
-        href: "/case-study",
-        icon: FileText,
-        phase: 16,
-        ready: true,
-      },
+      { label: "Reports & Docs", href: "/app/reports", icon: FileText, phase: 14, ready: true },
+      { label: "Settings & RBAC", href: "/app/settings", icon: Settings, phase: 13, ready: true },
+      { label: "System Status", href: "/system", icon: Activity, phase: 2, ready: true },
     ],
   },
 ];

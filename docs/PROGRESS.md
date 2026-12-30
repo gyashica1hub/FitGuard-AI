@@ -1,7 +1,7 @@
 # FitGuard AI — Development Progress Tracker
 
 > **Tagline:** Predict Returns. Understand Customers. Prevent Losses.  
-> **Current Phase:** Phase 13 — Complete (Ready for Phase 14 polish & deployment prep)
+> **Current Phase:** Phase 14 — Complete (Ready for Phase 15 Vercel Deployment)
 
 ## Key Architectural Decisions (Locked in Phase 1)
 - **Architecture:** Modular monolith backend (FastAPI) + Next.js App Router frontend + PostgreSQL + offline reproducible ML/NLP pipelines.
@@ -29,6 +29,6 @@
 | 11 | Business Action Tracker | Done | 6-status lifecycle CRUD, 4 seeded SC-01–SC-04 items, pre/post delta tracking, `/app/action-tracker` |
 | 12 | AI Business Analyst Copilot | Done | Hardened read-only SQL guard, 7 typed analytical tools, optional Groq adapter, deterministic fallback, `/app/copilot` + SQL Sandbox |
 | 13 | Auth, RBAC, Security & Privacy | Done | PBKDF2 hashing, HS256 JWT, 6-role RBAC (`401`/`403`), security headers, rate limiter, audit logs, live `/login` & `/signup` |
-| 14 | Integration, QA, Accessibility & Perf | Pending | Awaiting user approval |
-| 15 | Deployment (Vercel Hybrid) | Pending | Production env, migrations, smoke tests |
+| 14 | Integration, QA, Accessibility & Perf | Done | 8-step guided recruiter demo (`/app/demo`), `/app/reports`, `/app/settings`, zero dead sidebar links, 25/25 routes verified |
+| 15 | Deployment (Vercel Hybrid) | Pending | Awaiting user approval |
 | 16 | Docs, Case Study & Interview Pack | Pending | README, Model Card, SQL/Excel/BI case study |

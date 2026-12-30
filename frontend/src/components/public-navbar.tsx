@@ -57,7 +57,7 @@ export function PublicNavbar() {
           <ButtonLink href="/login" variant="glass" size="sm">
             Sign in
           </ButtonLink>
-          <ButtonLink href="/app" variant="primary" size="sm">
+          <ButtonLink href="/app/demo" variant="primary" size="sm">
             <Sparkles className="h-3.5 w-3.5" />
             Live Demo
           </ButtonLink>
