@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter
 
-from app.api.v1 import dashboard, fit, health, meta, risk
+from app.api.v1 import dashboard, fit, health, meta, rca, risk
 
 api_v1_router = APIRouter()
 api_v1_router.include_router(health.router)
@@ -10,3 +10,5 @@ api_v1_router.include_router(meta.router)
 api_v1_router.include_router(dashboard.router)
 api_v1_router.include_router(risk.router)
 api_v1_router.include_router(fit.router)
+api_v1_router.include_router(rca.rca_router)
+api_v1_router.include_router(rca.alerts_router)

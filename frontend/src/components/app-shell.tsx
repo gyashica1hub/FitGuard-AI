@@ -38,8 +38,14 @@ const NAV_GROUPS = [
   {
     label: "Intelligence",
     items: [
-      { label: "Root Cause Analysis", href: "/case-study", icon: Activity, phase: 8, ready: false },
-      { label: "Smart Alerts", href: "/case-study", icon: Bell, phase: 8, ready: false },
+      {
+        label: "Root Cause Analysis",
+        href: "/app/root-cause-analysis",
+        icon: Activity,
+        phase: 8,
+        ready: true,
+      },
+      { label: "Smart Alerts", href: "/app/alerts", icon: Bell, phase: 8, ready: true },
     ],
   },
   {

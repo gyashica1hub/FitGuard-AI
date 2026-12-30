@@ -13,10 +13,8 @@ MODULES: list[ModuleReadiness] = [
     ),
     ModuleReadiness(id="risk", name="Intelligent Return Risk Prediction", phase=6, status="ready"),
     ModuleReadiness(id="fit", name="AI Size & Fit Recommendation", phase=7, status="ready"),
-    ModuleReadiness(id="rca", name="Return Root Cause Analysis Engine", phase=8, status="planned"),
-    ModuleReadiness(
-        id="alerts", name="Anomaly Detection & Smart Alerts", phase=8, status="planned"
-    ),
+    ModuleReadiness(id="rca", name="Return Root Cause Analysis Engine", phase=8, status="ready"),
+    ModuleReadiness(id="alerts", name="Anomaly Detection & Smart Alerts", phase=8, status="ready"),
     ModuleReadiness(
         id="reviews", name="Customer Review Intelligence (NLP)", phase=9, status="planned"
     ),
@@ -40,6 +38,6 @@ def get_app_meta() -> AppMetaResponse:
         market_currency=settings.market_currency,
         market_locale=settings.market_locale,
         demo_mode_enabled=settings.demo_mode_enabled,
-        current_phase=7,
+        current_phase=8,
         modules=MODULES,
     )

@@ -1,7 +1,7 @@
 # FitGuard AI — Development Progress Tracker
 
 > **Tagline:** Predict Returns. Understand Customers. Prevent Losses.  
-> **Current Phase:** Phase 7 — Complete (Ready for Phase 8 approval)
+> **Current Phase:** Phase 8 — Complete (Ready for Phase 9 approval)
 
 ## Key Architectural Decisions (Locked in Phase 1)
 - **Architecture:** Modular monolith backend (FastAPI) + Next.js App Router frontend + PostgreSQL + offline reproducible ML/NLP pipelines.
@@ -23,8 +23,8 @@
 | 5 | Executive Dashboard & KPIs | Done | KPI dictionary, 4 SQL-backed FastAPI routes, PoP deltas, 10 filters, Recharts dashboard, SQL reconciliation tests |
 | 6 | Return Risk Prediction & Explainable AI | Done | Chronological zero-leakage split, 4 models trained (RF champ PR-AUC 0.4684, ROC-AUC 0.6384), Platt calibration, SHAP API, `/app/risk-prediction` & `/app/model-performance` |
 | 7 | AI Size & Fit Recommendation | Done | Rule baseline + empirical feedback-skew engine, cold-start fallback, honest validation endpoint, 3D Garment Fit Envelope, `/app/fit-recommendation` |
-| 8 | Root Cause Analysis & Smart Alerts | Pending | Awaiting user approval |
-| 9 | Customer Review Intelligence (NLP) | Pending | TF-IDF baseline + optional cached ABSA |
+| 8 | Root Cause Analysis & Smart Alerts | Done | Wilson 95% CI, z-tests, Kitagawa mix-vs-rate decomposition, Pareto excess returns, Z-score/IQR/Isolation Forest alerts, `/app/root-cause-analysis` & `/app/alerts` |
+| 9 | Customer Review Intelligence (NLP) | Pending | Awaiting user approval |
 | 10 | Return Cost Analytics & What-If Simulator | Pending | Zero double-counting, 3-scenario ROI |
 | 11 | Business Action Tracker | Pending | Issue lifecycle, pre/post evaluation |
 | 12 | AI Business Analyst Copilot | Pending | Tool calling, `sqlglot`, read-only DB, Groq/Gemini |

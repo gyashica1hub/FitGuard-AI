@@ -1,0 +1,55 @@
+"""Phase 8 tests: RCA significance, Kitagawa identity, SC-05 mix shift, and smart alerts."""
+
+from fastapi.testclient import TestClient
+
+
+def test_rca_detects_planted_spikes_and_skips_low_volume(client: TestClient) -> None:
+    res = client.get("/api/v1/rca/analyze?dimension=style_code&min_sample=30")
+    assert res.status_code == 200
+    payload = res.json()
+    keys = [c["segment_key"] for c in payload["contributors"]]
+    assert any(k.startswith("URS-KRT-SLM") or k.startswith("URS-TRS-SLM") for k in keys)
+    assert all(c["current_n"] >= 30 and c["baseline_n"] >= 30 for c in payload["contributors"])
+    assert "causation" in payload["methodology_note"].lower()
+
+
+def test_kitagawa_identity_and_sc05_mix_shift(client: TestClient) -> None:
+    res = client.get("/api/v1/rca/mix-decomposition?brand_code=BR-MTC&group_by=payment_group")
+    assert res.status_code == 200
+    d = res.json()
+    # Mathematical identity: mix_effect + rate_effect == total_delta (within rounding)
+    assert abs((d["total_mix_effect_pp"] + d["total_rate_effect_pp"]) - d["total_delta_pp"]) <= 0.15
+    # SC-05 Mitti & Co. shows a substantial positive COD mix-shift effect alongside
+    # concurrent Q4 festival/discount/WH-MUM delay rate effects — both honestly quantified.
+    assert d["total_mix_effect_pp"] >= 3.5
+    assert d["total_delta_pp"] > 8.0
+    assert "mix" in d["interpretation"].lower()
+
+
+def test_rca_drilldown_returns_traceable_evidence(client: TestClient) -> None:
+    res = client.get("/api/v1/rca/drilldown?dimension=warehouse&segment_key=WH-MUM")
+    assert res.status_code == 200
+    d = res.json()
+    assert len(d["top_reasons"]) >= 1
+    assert len(d["sample_reviews"]) >= 1
+
+
+def test_alerts_scan_list_and_status_update(client: TestClient) -> None:
+    scan_res = client.post("/api/v1/alerts/run")
+    assert scan_res.status_code == 200
+    scan = scan_res.json()
+    assert scan["alerts_synced"] >= 1
+    assert scan["daily_detector_benchmark"]["days_evaluated"] >= 60
+
+    list_res = client.get("/api/v1/alerts")
+    assert list_res.status_code == 200
+    alerts = list_res.json()["alerts"]
+    assert len(alerts) >= 1
+
+    first_id = alerts[0]["id"]
+    patch_res = client.patch(
+        f"/api/v1/alerts/{first_id}/status",
+        json={"status": "investigating"},
+    )
+    assert patch_res.status_code == 200
+    assert patch_res.json()["status"] == "investigating"
