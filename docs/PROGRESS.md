@@ -1,7 +1,7 @@
 # FitGuard AI — Development Progress Tracker
 
 > **Tagline:** Predict Returns. Understand Customers. Prevent Losses.  
-> **Current Phase:** Phase 10 — Complete (Ready for Phase 11 approval)
+> **Current Phase:** Phase 11 — Complete (Ready for Phase 12 approval)
 
 ## Key Architectural Decisions (Locked in Phase 1)
 - **Architecture:** Modular monolith backend (FastAPI) + Next.js App Router frontend + PostgreSQL + offline reproducible ML/NLP pipelines.
@@ -26,8 +26,8 @@
 | 8 | Root Cause Analysis & Smart Alerts | Done | Wilson 95% CI, z-tests, Kitagawa mix-vs-rate decomposition, Pareto excess returns, Z-score/IQR/Isolation Forest alerts, `/app/root-cause-analysis` & `/app/alerts` |
 | 9 | Customer Review Intelligence (NLP) | Done | 10-aspect breakdown, TF-IDF keywords, Q4 complaint spike detector, LR vs ComplementNB eval, live text classifier, `/app/customer-feedback` |
 | 10 | Return Cost Analytics & What-If Simulator | Done | Zero double-counting waterfall, DB-editable cost assumptions, 6-lever 3-scenario ROI simulator, `/app/cost-analytics` & `/app/scenario-simulator` |
-| 11 | Business Action Tracker | Pending | Awaiting user approval |
-| 12 | AI Business Analyst Copilot | Pending | Tool calling, `sqlglot`, read-only DB, Groq/Gemini |
+| 11 | Business Action Tracker | Done | 6-status lifecycle CRUD, 4 seeded SC-01–SC-04 items, pre/post delta tracking, `/app/action-tracker` |
+| 12 | AI Business Analyst Copilot | Pending | Awaiting user approval |
 | 13 | Auth, RBAC, Security & Privacy | Pending | 6 roles, rate limits, audit logs, demo isolation |
 | 14 | Integration, QA, Accessibility & Perf | Pending | Recruiter demo E2E, KPI audit, Lighthouse |
 | 15 | Deployment (Vercel Hybrid) | Pending | Production env, migrations, smoke tests |

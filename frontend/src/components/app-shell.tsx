@@ -92,7 +92,13 @@ const NAV_GROUPS = [
         phase: 10,
         ready: true,
       },
-      { label: "Action Tracker", href: "/features", icon: ClipboardCheck, phase: 11, ready: false },
+      {
+        label: "Action Tracker",
+        href: "/app/action-tracker",
+        icon: ClipboardCheck,
+        phase: 11,
+        ready: true,
+      },
     ],
   },
   {
