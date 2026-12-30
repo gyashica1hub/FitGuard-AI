@@ -41,6 +41,17 @@ export function getApiBaseUrl(): string {
   return API_BASE_URL;
 }
 
+export function getAuthHeaders(): Record<string, string> {
+  if (typeof window === "undefined") return {};
+  const token = window.localStorage.getItem("fitguard_token");
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+export function isSignedIn(): boolean {
+  if (typeof window === "undefined") return false;
+  return Boolean(window.localStorage.getItem("fitguard_token"));
+}
+
 async function fetchJson<T>(path: string, schema: z.ZodType<T>, timeoutMs = 8000): Promise<T> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);

@@ -12,7 +12,9 @@ from app.analytics.cost_simulator import (
     simulate_scenarios,
     update_active_assumption,
 )
+from app.core.security import log_audit_event, require_roles
 from app.db.session import get_db
+from app.models import User
 
 router = APIRouter(prefix="/costs", tags=["Return Cost & Simulator"])
 
@@ -51,11 +53,23 @@ def get_assumptions(db: Session = Depends(get_db)) -> dict[str, Any]:
 
 
 @router.put("/assumptions", summary="Update editable cost assumptions")
-def put_assumptions(payload: CostAssumptionUpdate, db: Session = Depends(get_db)) -> dict[str, Any]:
+def put_assumptions(
+    payload: CostAssumptionUpdate,
+    user: User = Depends(require_roles("admin", "business_analyst", "supply_chain_manager")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
     try:
-        return update_active_assumption(db, payload.model_dump())
+        updated = update_active_assumption(db, payload.model_dump())
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    log_audit_event(
+        db,
+        action="update_cost_assumptions",
+        entity_type="cost_assumption",
+        user_id=user.id,
+        details=payload.model_dump(),
+    )
+    return updated
 
 
 @router.post("/simulate", summary="Run 3-scenario what-if return reduction simulation")

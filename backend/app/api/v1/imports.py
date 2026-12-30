@@ -7,7 +7,9 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, s
 from fastapi.responses import PlainTextResponse
 from sqlalchemy.orm import Session
 
+from app.core.security import log_audit_event, require_roles
 from app.db.session import get_db
+from app.models import User
 from app.services.csv_importer import (
     SAMPLE_CSV_CONTENT,
     get_data_source_summary,
@@ -32,14 +34,33 @@ def import_summary(db: Session = Depends(get_db)) -> dict[str, Any]:
 
 
 @router.post("/load-sample", summary="Load built-in sample custom brands in one click")
-def load_sample_brands(db: Session = Depends(get_db)) -> dict[str, Any]:
-    return import_orders_csv(db, SAMPLE_CSV_CONTENT.encode())
+def load_sample_brands(
+    user: User = Depends(
+        require_roles("admin", "business_analyst", "brand_manager", "product_manager")
+    ),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    result = import_orders_csv(db, SAMPLE_CSV_CONTENT.encode())
+    log_audit_event(
+        db,
+        action="import_sample_brands",
+        entity_type="orders_import",
+        user_id=user.id,
+        details={
+            "orders_created": result["orders_created"],
+            "new_brands": result["new_brands_added"],
+        },
+    )
+    return result
 
 
 @router.post("/orders-csv", summary="Upload custom brands, orders, returns, and reviews CSV")
 async def upload_orders_csv(
     file: UploadFile = File(...),
     column_map: str | None = Form(default=None),
+    user: User = Depends(
+        require_roles("admin", "business_analyst", "brand_manager", "product_manager")
+    ),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     if not file.filename or not file.filename.lower().endswith(".csv"):
@@ -65,6 +86,18 @@ async def upload_orders_csv(
 
     content = await file.read()
     try:
-        return import_orders_csv(db, content, column_map=parsed_map)
+        result = import_orders_csv(db, content, column_map=parsed_map)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    log_audit_event(
+        db,
+        action="import_orders_csv",
+        entity_type="orders_import",
+        user_id=user.id,
+        details={
+            "filename": file.filename,
+            "orders_created": result["orders_created"],
+            "new_brands": result["new_brands_added"],
+        },
+    )
+    return result

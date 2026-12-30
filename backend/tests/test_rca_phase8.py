@@ -34,8 +34,16 @@ def test_rca_drilldown_returns_traceable_evidence(client: TestClient) -> None:
     assert len(d["sample_reviews"]) >= 1
 
 
-def test_alerts_scan_list_and_status_update(client: TestClient) -> None:
-    scan_res = client.post("/api/v1/alerts/run")
+def test_alerts_scan_list_and_status_update(client: TestClient, auth_headers_for) -> None:
+    # Unauthenticated Demo Mode write must be rejected (401)
+    assert client.post("/api/v1/alerts/run").status_code == 401
+
+    headers = auth_headers_for("supply_chain_manager")
+    # Wrong role (brand_manager) must be rejected (403)
+    bm_headers = auth_headers_for("brand_manager")
+    assert client.post("/api/v1/alerts/run", headers=bm_headers).status_code == 403
+
+    scan_res = client.post("/api/v1/alerts/run", headers=headers)
     assert scan_res.status_code == 200
     scan = scan_res.json()
     assert scan["alerts_synced"] >= 1
@@ -49,6 +57,7 @@ def test_alerts_scan_list_and_status_update(client: TestClient) -> None:
     first_id = alerts[0]["id"]
     patch_res = client.patch(
         f"/api/v1/alerts/{first_id}/status",
+        headers=headers,
         json={"status": "investigating"},
     )
     assert patch_res.status_code == 200

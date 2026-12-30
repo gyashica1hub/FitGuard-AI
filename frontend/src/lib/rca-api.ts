@@ -1,4 +1,4 @@
-import { getApiBaseUrl } from "@/lib/api";
+import { getApiBaseUrl, getAuthHeaders } from "@/lib/api";
 
 export interface RcaContributor {
   segment_key: string;
@@ -144,8 +144,15 @@ export function fetchAlerts(severity = "", status = ""): Promise<AlertsListRespo
 }
 
 export async function runAlertScan(): Promise<unknown> {
-  const res = await fetch(`${getApiBaseUrl()}/alerts/run`, { method: "POST" });
-  if (!res.ok) throw new Error(`HTTP ${res.status} running alert scan`);
+  const res = await fetch(`${getApiBaseUrl()}/alerts/run`, {
+    method: "POST",
+    headers: { ...getAuthHeaders() },
+  });
+  if (!res.ok) {
+    if (res.status === 401) throw new Error("Sign in required — Demo Mode is read-only.");
+    if (res.status === 403) throw new Error("Your role cannot run alert scans.");
+    throw new Error(`HTTP ${res.status} running alert scan`);
+  }
   return res.json();
 }
 
@@ -155,9 +162,13 @@ export async function updateAlertStatus(
 ): Promise<unknown> {
   const res = await fetch(`${getApiBaseUrl()}/alerts/${alertId}/status`, {
     method: "PATCH",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify({ status }),
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status} updating alert`);
+  if (!res.ok) {
+    if (res.status === 401) throw new Error("Sign in required — Demo Mode is read-only.");
+    if (res.status === 403) throw new Error("Your role cannot update alert statuses.");
+    throw new Error(`HTTP ${res.status} updating alert`);
+  }
   return res.json();
 }

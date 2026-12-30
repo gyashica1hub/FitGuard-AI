@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { CustomSelect } from "@/components/ui/custom-select";
-import { getApiBaseUrl } from "@/lib/api";
+import { getApiBaseUrl, getAuthHeaders } from "@/lib/api";
 
 interface ActionItem {
   id: number;
@@ -51,6 +51,7 @@ export function ActionTrackerClient() {
   const [actionText, setActionText] = useState("");
   const [team, setTeam] = useState("Product & Sizing");
   const [baseline, setBaseline] = useState("42");
+  const [authError, setAuthError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const qs = statusFilter ? `?status=${encodeURIComponent(statusFilter)}` : "";
@@ -66,19 +67,31 @@ export function ActionTrackerClient() {
   }, [load]);
 
   const handleStatusChange = async (id: number, status: ActionItem["status"]) => {
-    await fetch(`${getApiBaseUrl()}/actions/${id}`, {
+    setAuthError(null);
+    const res = await fetch(`${getApiBaseUrl()}/actions/${id}`, {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...getAuthHeaders() },
       body: JSON.stringify({ status }),
     });
+    if (!res.ok) {
+      setAuthError(
+        res.status === 401
+          ? "Sign in required — Demo Mode is read-only."
+          : res.status === 403
+            ? "Your role cannot modify action items."
+            : "Could not update action status."
+      );
+      return;
+    }
     await load();
   };
 
   const handleCreate = async () => {
     if (title.trim().length < 4 || summary.trim().length < 5) return;
-    await fetch(`${getApiBaseUrl()}/actions`, {
+    setAuthError(null);
+    const res = await fetch(`${getApiBaseUrl()}/actions`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...getAuthHeaders() },
       body: JSON.stringify({
         title,
         problem_summary: summary,
@@ -89,6 +102,16 @@ export function ActionTrackerClient() {
         baseline_return_rate: baseline ? Number(baseline) : null,
       }),
     });
+    if (!res.ok) {
+      setAuthError(
+        res.status === 401
+          ? "Sign in required — Demo Mode is read-only."
+          : res.status === 403
+            ? "Your role cannot create action items."
+            : "Could not create action item."
+      );
+      return;
+    }
     setShowCreate(false);
     setTitle("");
     setSummary("");
@@ -131,6 +154,17 @@ export function ActionTrackerClient() {
           {showCreate ? "Close" : "New Action Item"}
         </button>
       </div>
+
+      {authError && (
+        <div className="rounded-2xl border border-semantic-amber/40 bg-semantic-amber/10 p-3 text-xs text-semantic-amber">
+          {authError}{" "}
+          {authError.includes("Sign in") && (
+            <a href="/login" className="font-semibold underline">
+              Sign in →
+            </a>
+          )}
+        </div>
+      )}
 
       {showCreate && (
         <section className="glass-panel grid gap-3 rounded-3xl p-6 sm:grid-cols-2">

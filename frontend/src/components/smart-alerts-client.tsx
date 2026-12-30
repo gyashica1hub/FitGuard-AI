@@ -33,6 +33,7 @@ export function SmartAlertsClient() {
   const [severity, setSeverity] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [scanning, setScanning] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const res = await fetchAlerts(severity, statusFilter);
@@ -45,17 +46,25 @@ export function SmartAlertsClient() {
 
   const handleScan = async () => {
     setScanning(true);
+    setAuthError(null);
     try {
       await runAlertScan();
       await load();
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : "Could not run alert scan.");
     } finally {
       setScanning(false);
     }
   };
 
   const handleStatusChange = async (id: number, next: SmartAlertItem["status"]) => {
-    await updateAlertStatus(id, next);
-    await load();
+    setAuthError(null);
+    try {
+      await updateAlertStatus(id, next);
+      await load();
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : "Could not update alert status.");
+    }
   };
 
   const bench = data?.daily_detector_benchmark;
@@ -120,6 +129,17 @@ export function SmartAlertsClient() {
             <p className="text-[10px] text-[var(--text-secondary)]">Multivariate (5% contam.)</p>
           </div>
         </section>
+      )}
+
+      {authError && (
+        <div className="rounded-2xl border border-semantic-amber/40 bg-semantic-amber/10 p-3 text-xs text-semantic-amber">
+          {authError}{" "}
+          {authError.includes("Sign in") && (
+            <a href="/login" className="font-semibold underline">
+              Sign in →
+            </a>
+          )}
+        </div>
       )}
 
       <div className="flex flex-wrap gap-3">

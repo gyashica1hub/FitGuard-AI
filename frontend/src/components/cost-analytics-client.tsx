@@ -55,19 +55,24 @@ export function CostAnalyticsClient() {
   const handleSave = async () => {
     if (!data) return;
     const a = data.active_assumptions;
-    await saveCostAssumptions({
-      forward_shipping_inr: a.forward_shipping_inr,
-      reverse_shipping_inr: Number(revShip),
-      packaging_inr: a.packaging_inr,
-      processing_inr: Number(proc),
-      restocking_inr: Number(restock),
-      resaleable_recovery_pct: a.resaleable_recovery_pct,
-      refurbish_recovery_pct: a.refurbish_recovery_pct,
-      damaged_recovery_pct: a.damaged_recovery_pct,
-    });
-    setSavedMsg("Saved!");
-    setTimeout(() => setSavedMsg(""), 2000);
-    setData(await fetchCostAnalytics());
+    try {
+      await saveCostAssumptions({
+        forward_shipping_inr: a.forward_shipping_inr,
+        reverse_shipping_inr: Number(revShip),
+        packaging_inr: a.packaging_inr,
+        processing_inr: Number(proc),
+        restocking_inr: Number(restock),
+        resaleable_recovery_pct: a.resaleable_recovery_pct,
+        refurbish_recovery_pct: a.refurbish_recovery_pct,
+        damaged_recovery_pct: a.damaged_recovery_pct,
+      });
+      setSavedMsg("Saved!");
+      setTimeout(() => setSavedMsg(""), 2000);
+      setData(await fetchCostAnalytics());
+    } catch (err) {
+      setSavedMsg(err instanceof Error ? err.message : "Failed to save.");
+      setTimeout(() => setSavedMsg(""), 4000);
+    }
   };
 
   if (!data) return <div className="glass-panel h-64 animate-pulse rounded-3xl" />;

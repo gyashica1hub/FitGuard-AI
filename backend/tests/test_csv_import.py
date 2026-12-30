@@ -65,10 +65,21 @@ def test_import_template_download(client: TestClient) -> None:
     assert "Atelier Nova" in res.text
 
 
-def test_import_csv_validation_rejects_bad_files(client: TestClient) -> None:
+def test_import_csv_validation_rejects_bad_files(client: TestClient, auth_headers_for) -> None:
+    # Unauthenticated Demo Mode write must be rejected (401)
+    assert (
+        client.post(
+            "/api/v1/import/orders-csv",
+            files={"file": ("ok.csv", b"order_number\n1\n", "text/csv")},
+        ).status_code
+        == 401
+    )
+
+    headers = auth_headers_for("brand_manager")
     # Non-CSV extension
     r_txt = client.post(
         "/api/v1/import/orders-csv",
+        headers=headers,
         files={"file": ("notes.txt", b"hello", "text/plain")},
     )
     assert r_txt.status_code == 400
@@ -76,13 +87,17 @@ def test_import_csv_validation_rejects_bad_files(client: TestClient) -> None:
     # Missing required columns
     r_missing = client.post(
         "/api/v1/import/orders-csv",
+        headers=headers,
         files={"file": ("bad.csv", b"order_number,brand_name\n1,Test\n", "text/csv")},
     )
     assert r_missing.status_code == 400
     assert "Missing required" in r_missing.json()["detail"]
 
 
-def test_import_csv_ingests_custom_brand_and_skips_duplicates(client: TestClient) -> None:
+def test_import_csv_ingests_custom_brand_and_skips_duplicates(
+    client: TestClient, auth_headers_for
+) -> None:
+    headers = auth_headers_for("brand_manager")
     uid = uuid.uuid4().hex[:6].upper()
     brand_name = f"TestBrand {uid}"
     csv_body = (
@@ -97,6 +112,7 @@ def test_import_csv_ingests_custom_brand_and_skips_duplicates(client: TestClient
     try:
         r1 = client.post(
             "/api/v1/import/orders-csv",
+            headers=headers,
             files={"file": ("custom.csv", csv_body, "text/csv")},
         )
         assert r1.status_code == 200
@@ -110,6 +126,7 @@ def test_import_csv_ingests_custom_brand_and_skips_duplicates(client: TestClient
         # Re-uploading exact same CSV skips the duplicate order cleanly
         r2 = client.post(
             "/api/v1/import/orders-csv",
+            headers=headers,
             files={"file": ("custom.csv", csv_body, "text/csv")},
         )
         assert r2.status_code == 200
@@ -122,7 +139,11 @@ def test_import_csv_ingests_custom_brand_and_skips_duplicates(client: TestClient
         _cleanup_test_upload(uid, brand_name)
 
 
-def test_import_csv_with_column_map_and_load_sample(client: TestClient) -> None:
+def test_import_csv_with_column_map_and_load_sample(client: TestClient, auth_headers_for) -> None:
+    headers = auth_headers_for("business_analyst")
+    # Unauthenticated load-sample rejected (401)
+    assert client.post("/api/v1/import/load-sample").status_code == 401
+
     uid = uuid.uuid4().hex[:6].upper()
     brand_name = f"TestBrand {uid}"
     shopify_like_csv = (
@@ -137,6 +158,7 @@ def test_import_csv_with_column_map_and_load_sample(client: TestClient) -> None:
     try:
         r = client.post(
             "/api/v1/import/orders-csv",
+            headers=headers,
             files={"file": ("shopify.csv", shopify_like_csv, "text/csv")},
             data={"column_map": col_map},
         )
@@ -150,6 +172,7 @@ def test_import_csv_with_column_map_and_load_sample(client: TestClient) -> None:
     # Bad JSON column_map rejected cleanly
     r_bad = client.post(
         "/api/v1/import/orders-csv",
+        headers=headers,
         files={"file": ("shopify.csv", shopify_like_csv, "text/csv")},
         data={"column_map": "not-json"},
     )

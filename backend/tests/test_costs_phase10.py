@@ -51,3 +51,26 @@ def test_scenario_simulator_monotonic_bands(client: TestClient) -> None:
         <= by_name["optimistic"]["net_benefit_inr"]
     )
     assert "not guaranteed" in d["disclaimer"].lower()
+
+
+def test_cost_assumptions_write_requires_auth_and_role(
+    client: TestClient, auth_headers_for
+) -> None:
+    payload = {
+        "forward_shipping_inr": 72.0,
+        "reverse_shipping_inr": 88.0,
+        "packaging_inr": 24.0,
+        "processing_inr": 34.0,
+        "restocking_inr": 22.0,
+        "resaleable_recovery_pct": 0.90,
+        "refurbish_recovery_pct": 0.58,
+        "damaged_recovery_pct": 0.20,
+    }
+    assert client.put("/api/v1/costs/assumptions", json=payload).status_code == 401
+    cx_headers = auth_headers_for("cx_manager")
+    assert (
+        client.put("/api/v1/costs/assumptions", headers=cx_headers, json=payload).status_code == 403
+    )
+    ba_headers = auth_headers_for("business_analyst")
+    ok = client.put("/api/v1/costs/assumptions", headers=ba_headers, json=payload)
+    assert ok.status_code == 200

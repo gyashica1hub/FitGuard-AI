@@ -1,4 +1,4 @@
-import { getApiBaseUrl } from "@/lib/api";
+import { getApiBaseUrl, getAuthHeaders } from "@/lib/api";
 
 export interface CostBreakdownRow {
   label: string;
@@ -99,10 +99,18 @@ export async function saveCostAssumptions(
 ): Promise<CostAssumptions> {
   const res = await fetch(`${getApiBaseUrl()}/costs/assumptions`, {
     method: "PUT",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify(payload),
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status} saving assumptions`);
+  if (!res.ok) {
+    if (res.status === 401) {
+      throw new Error("Sign in required — Demo Mode is read-only.");
+    }
+    if (res.status === 403) {
+      throw new Error("Your role cannot edit cost assumptions.");
+    }
+    throw new Error(`HTTP ${res.status} saving assumptions`);
+  }
   return (await res.json()) as CostAssumptions;
 }
 

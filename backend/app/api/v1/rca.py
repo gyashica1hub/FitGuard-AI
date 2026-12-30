@@ -13,8 +13,9 @@ from app.analytics.rca_engine import (
     compute_mix_rate_decomposition,
     drilldown_segment_evidence,
 )
+from app.core.security import log_audit_event, require_roles
 from app.db.session import get_db
-from app.models import BusinessAlert
+from app.models import BusinessAlert, User
 
 rca_router = APIRouter(prefix="/rca", tags=["Root Cause Analysis"])
 alerts_router = APIRouter(prefix="/alerts", tags=["Smart Alerts"])
@@ -98,14 +99,26 @@ def get_alerts(
 
 
 @alerts_router.post("/run", summary="Run anomaly scan and persist deduplicated alerts")
-def trigger_alert_scan(db: Session = Depends(get_db)) -> dict[str, Any]:
-    return run_alert_scan(db)
+def trigger_alert_scan(
+    user: User = Depends(require_roles("admin", "business_analyst", "supply_chain_manager")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    result = run_alert_scan(db)
+    log_audit_event(
+        db,
+        action="run_alert_scan",
+        entity_type="business_alert",
+        user_id=user.id,
+        details={"alerts_upserted": result.get("alerts_upserted", 0)},
+    )
+    return result
 
 
 @alerts_router.patch("/{alert_id}/status", summary="Update alert workflow status")
 def update_alert_status(
     alert_id: int,
     payload: AlertStatusUpdate,
+    user: User = Depends(require_roles("admin", "business_analyst", "supply_chain_manager")),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     alert = db.get(BusinessAlert, alert_id)
@@ -113,4 +126,12 @@ def update_alert_status(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Alert not found.")
     alert.status = payload.status
     db.commit()
+    log_audit_event(
+        db,
+        action="update_alert_status",
+        entity_type="business_alert",
+        user_id=user.id,
+        entity_id=alert.alert_code,
+        details={"status": alert.status},
+    )
     return {"id": alert.id, "alert_code": alert.alert_code, "status": alert.status}

@@ -8,8 +8,9 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.core.security import get_current_user, log_audit_event
 from app.db.session import get_db
-from app.models import BusinessIntervention
+from app.models import BusinessIntervention, User
 
 router = APIRouter(prefix="/actions", tags=["Business Action Tracker"])
 
@@ -188,7 +189,11 @@ def list_actions(
 
 
 @router.post("", status_code=status.HTTP_201_CREATED, summary="Create business action item")
-def create_action(payload: ActionCreateRequest, db: Session = Depends(get_db)) -> dict[str, Any]:
+def create_action(
+    payload: ActionCreateRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
     _ensure_seeded_actions(db)
     next_num = int(db.execute(select(func.count(BusinessIntervention.id))).scalar_one()) + 1
     code = f"ACT-{next_num:03d}"
@@ -219,6 +224,14 @@ def create_action(payload: ActionCreateRequest, db: Session = Depends(get_db)) -
     db.add(item)
     db.commit()
     db.refresh(item)
+    log_audit_event(
+        db,
+        action="create_action_item",
+        entity_type="business_intervention",
+        user_id=user.id,
+        entity_id=item.issue_code,
+        details={"title": item.title, "priority": item.priority},
+    )
     return _serialize(item)
 
 
@@ -226,6 +239,7 @@ def create_action(payload: ActionCreateRequest, db: Session = Depends(get_db)) -
 def update_action(
     action_id: int,
     payload: ActionUpdateRequest,
+    user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     item = db.get(BusinessIntervention, action_id)
@@ -245,4 +259,12 @@ def update_action(
         item.notes = payload.notes
     db.commit()
     db.refresh(item)
+    log_audit_event(
+        db,
+        action="update_action_item",
+        entity_type="business_intervention",
+        user_id=user.id,
+        entity_id=item.issue_code,
+        details={"status": item.status, "priority": item.priority},
+    )
     return _serialize(item)

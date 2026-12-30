@@ -14,7 +14,7 @@ import { useCallback, useEffect, useState, type ChangeEvent } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { CustomSelect } from "@/components/ui/custom-select";
-import { getApiBaseUrl } from "@/lib/api";
+import { getApiBaseUrl, getAuthHeaders } from "@/lib/api";
 
 interface ImportSummary {
   orders_by_source: Record<string, number>;
@@ -140,11 +140,18 @@ export function DataImportClient() {
       }
       const res = await fetch(`${getApiBaseUrl()}/import/orders-csv`, {
         method: "POST",
+        headers: { ...getAuthHeaders() },
         body: formData,
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.detail ?? "CSV upload failed.");
+        if (res.status === 401) {
+          setError("Sign in required to import CSV data — Demo Mode is read-only.");
+        } else if (res.status === 403) {
+          setError("Your role does not have permission to import orders.");
+        } else {
+          setError(data.detail ?? "CSV upload failed.");
+        }
         return;
       }
       setReport(data as UploadReport);
@@ -165,10 +172,19 @@ export function DataImportClient() {
     setReport(null);
     setPendingFile(null);
     try {
-      const res = await fetch(`${getApiBaseUrl()}/import/load-sample`, { method: "POST" });
+      const res = await fetch(`${getApiBaseUrl()}/import/load-sample`, {
+        method: "POST",
+        headers: { ...getAuthHeaders() },
+      });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.detail ?? "Could not load sample brands.");
+        if (res.status === 401) {
+          setError("Sign in required to load sample brands — Demo Mode is read-only.");
+        } else if (res.status === 403) {
+          setError("Your role does not have permission to import sample data.");
+        } else {
+          setError(data.detail ?? "Could not load sample brands.");
+        }
         return;
       }
       setReport(data as UploadReport);
@@ -358,7 +374,12 @@ export function DataImportClient() {
 
       {error && (
         <div className="rounded-2xl border border-semantic-rose/35 bg-semantic-rose/10 p-4 text-xs text-semantic-rose">
-          {error}
+          {error}{" "}
+          {error.includes("Sign in") && (
+            <Link href="/login" className="font-semibold underline">
+              Sign in →
+            </Link>
+          )}
         </div>
       )}
 
