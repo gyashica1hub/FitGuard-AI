@@ -19,9 +19,9 @@ MODULES: list[ModuleReadiness] = [
         id="reviews", name="Customer Review Intelligence (NLP)", phase=9, status="ready"
     ),
     ModuleReadiness(
-        id="cost", name="Return Cost & Financial Impact Analytics", phase=10, status="planned"
+        id="cost", name="Return Cost & Financial Impact Analytics", phase=10, status="ready"
     ),
-    ModuleReadiness(id="simulator", name="What-If Scenario Simulator", phase=10, status="planned"),
+    ModuleReadiness(id="simulator", name="What-If Scenario Simulator", phase=10, status="ready"),
     ModuleReadiness(id="actions", name="Business Action Tracker", phase=11, status="planned"),
     ModuleReadiness(id="copilot", name="AI Business Analyst Copilot", phase=12, status="planned"),
 ]
@@ -38,6 +38,6 @@ def get_app_meta() -> AppMetaResponse:
         market_currency=settings.market_currency,
         market_locale=settings.market_locale,
         demo_mode_enabled=settings.demo_mode_enabled,
-        current_phase=9,
+        current_phase=10,
         modules=MODULES,
     )

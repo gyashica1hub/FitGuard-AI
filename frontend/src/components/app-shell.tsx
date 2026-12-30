@@ -78,13 +78,19 @@ const NAV_GROUPS = [
   {
     label: "Finance & Strategy",
     items: [
-      { label: "Cost Analytics", href: "/features", icon: Calculator, phase: 10, ready: false },
+      {
+        label: "Cost Analytics",
+        href: "/app/cost-analytics",
+        icon: Calculator,
+        phase: 10,
+        ready: true,
+      },
       {
         label: "Scenario Simulator",
-        href: "/features",
+        href: "/app/scenario-simulator",
         icon: FlaskConical,
         phase: 10,
-        ready: false,
+        ready: true,
       },
       { label: "Action Tracker", href: "/features", icon: ClipboardCheck, phase: 11, ready: false },
     ],
