@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   ClipboardCheck,
   FlaskConical,
+  Lightbulb,
   MessageSquareText,
   Ruler,
   SearchCheck,
@@ -22,14 +23,78 @@ import { getApiBaseUrl } from "@/lib/api";
 import { formatINR } from "@/lib/dashboard-api";
 
 const STEPS = [
-  { id: 1, label: "Anomaly Detected", icon: Bell, href: "/app/alerts" },
-  { id: 2, label: "Root Cause", icon: SearchCheck, href: "/app/root-cause-analysis" },
-  { id: 3, label: "Review Evidence", icon: MessageSquareText, href: "/app/customer-feedback" },
-  { id: 4, label: "Risk + SHAP", icon: ShieldAlert, href: "/app/risk-prediction" },
-  { id: 5, label: "Fit Fix", icon: Ruler, href: "/app/fit-recommendation" },
-  { id: 6, label: "What-If ROI", icon: FlaskConical, href: "/app/scenario-simulator" },
-  { id: 7, label: "Action Item", icon: ClipboardCheck, href: "/app/action-tracker" },
-  { id: 8, label: "AI Summary", icon: Bot, href: "/app/copilot" },
+  {
+    id: 1,
+    label: "Problem Found",
+    headline: "Returns jumped unexpectedly",
+    summary:
+      "Think of this like a smoke alarm for an online clothing store. Whenever way more packages start coming back than usual, FitGuard AI spots it automatically.",
+    icon: Bell,
+    href: "/app/alerts",
+  },
+  {
+    id: 2,
+    label: "Why It Happened",
+    headline: "Find the exact product causing trouble",
+    summary:
+      "Instead of guessing across thousands of clothes, FitGuard AI points straight to the exact style that is coming back the most.",
+    icon: SearchCheck,
+    href: "/app/root-cause-analysis",
+  },
+  {
+    id: 3,
+    label: "What Shoppers Said",
+    headline: "Hear the real complaints in plain words",
+    summary:
+      "Nobody has time to read 28,000 customer reviews by hand. FitGuard AI groups them so the team immediately hears what went wrong.",
+    icon: MessageSquareText,
+    href: "/app/customer-feedback",
+  },
+  {
+    id: 4,
+    label: "Spot Risk Early",
+    headline: "Warn the team before shipping",
+    summary:
+      "Before a risky order leaves the warehouse, FitGuard AI estimates how likely it is to come back — and suggests a helpful check instead of blocking the shopper.",
+    icon: ShieldAlert,
+    href: "/app/risk-prediction",
+  },
+  {
+    id: 5,
+    label: "Fix the Size",
+    headline: "Help shoppers pick the right size first time",
+    summary:
+      "Wrong size is the #1 reason clothes get returned. FitGuard AI acts like an honest tailor — nudging shoppers toward the size that actually fits.",
+    icon: Ruler,
+    href: "/app/fit-recommendation",
+  },
+  {
+    id: 6,
+    label: "Money Saved",
+    headline: "Estimate how much loss we can prevent",
+    summary:
+      "Before spending budget on fixes, managers can test 'What if we fix sizing and late deliveries?' and see realistic savings ranges.",
+    icon: FlaskConical,
+    href: "/app/scenario-simulator",
+  },
+  {
+    id: 7,
+    label: "Assign a Team",
+    headline: "Turn insights into real ownership",
+    summary:
+      "A chart alone does not lower returns. Every issue becomes a tracked to-do item assigned to a real team until the return rate drops.",
+    icon: ClipboardCheck,
+    href: "/app/action-tracker",
+  },
+  {
+    id: 8,
+    label: "Ask in English",
+    headline: "Get instant answers without learning code",
+    summary:
+      "A busy manager can simply type a normal question and get an honest answer checked directly against the company's database.",
+    icon: Bot,
+    href: "/app/copilot",
+  },
 ];
 
 export function GuidedDemoClient() {
@@ -37,7 +102,6 @@ export function GuidedDemoClient() {
   const [data, setData] = useState<Record<string, unknown>>({});
   const [loading, setLoading] = useState(true);
 
-  // Fetch all lightweight demo evidence cleanly once on mount
   useEffect(() => {
     const base = getApiBaseUrl();
     const loadAll = async () => {
@@ -122,6 +186,10 @@ export function GuidedDemoClient() {
     | { direct_answer: string; period: string; evidence_source: string; recommended_action: string }
     | undefined;
 
+  const basePct = alertTop ? Math.round(Number(alertTop.baseline_value)) : 23;
+  const currPct = alertTop ? Math.round(Number(alertTop.current_value)) : 36;
+  const alertWhere = alertTop ? String(alertTop.segment_value) : "Mumbai Warehouse";
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -129,21 +197,25 @@ export function GuidedDemoClient() {
           <div className="flex flex-wrap gap-2">
             <Badge variant="sunset">
               <Sparkles className="h-3.5 w-3.5" />
-              Guided Recruiter Demo · ~3 Minutes
+              Easy 3-Minute Story Tour
             </Badge>
-            <Badge variant="amber">Read-Only Sandbox · No Login Required</Badge>
+            <Badge variant="amber">Read-Only Demo · No Login Needed</Badge>
           </div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-            End-to-End <span className="text-sunset-gradient">Return Prevention Story</span>
+            How <span className="text-sunset-gradient">FitGuard AI</span> Works (Step by Step)
           </h1>
+          <p className="max-w-2xl text-xs text-[var(--text-secondary)]">
+            A simple real-life example showing how a clothing company spots a return problem,
+            understands why it happened, and saves money — explained in plain English.
+          </p>
         </div>
-        <span className="font-mono text-xs text-[var(--text-secondary)]">
-          Step {step} / {STEPS.length}
+        <span className="rounded-full border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-1 font-mono text-xs text-[var(--text-secondary)]">
+          Step {step} of {STEPS.length}
         </span>
       </div>
 
-      {/* Stepper */}
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      {/* Wrapped step pills — zero horizontal scrollbar */}
+      <div className="flex flex-wrap gap-2">
         {STEPS.map((s) => {
           const Icon = s.icon;
           const active = s.id === step;
@@ -153,7 +225,7 @@ export function GuidedDemoClient() {
               key={s.id}
               type="button"
               onClick={() => setStep(s.id)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                 active
                   ? "sunset-beam-cta font-semibold"
                   : done
@@ -161,7 +233,7 @@ export function GuidedDemoClient() {
                     : "glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
-              <Icon className="h-3.5 w-3.5" />
+              <Icon className="h-3.5 w-3.5 shrink-0" />
               <span>
                 {s.id}. {s.label}
               </span>
@@ -171,204 +243,293 @@ export function GuidedDemoClient() {
       </div>
 
       {/* Active step card */}
-      <section className="glass-panel min-h-[290px] space-y-5 rounded-3xl p-7">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-4">
-          <h2 className="font-display text-xl font-semibold text-[var(--text-primary)]">
-            Step {current.id}: {current.label}
-          </h2>
+      <section className="glass-panel min-h-[320px] space-y-5 rounded-3xl p-6 sm:p-8">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
+          <div className="space-y-1">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
+              Step {current.id} · {current.label}
+            </p>
+            <h2 className="font-display text-xl font-bold text-[var(--text-primary)] sm:text-2xl">
+              {current.headline}
+            </h2>
+            <p className="max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
+              {current.summary}
+            </p>
+          </div>
           <Link
             href={current.href}
-            className="glass-pill rounded-full px-3.5 py-1.5 text-xs text-[var(--accent-primary)] hover:border-[var(--accent-primary)]"
+            className="glass-pill shrink-0 rounded-full px-4 py-1.5 text-xs font-medium text-[var(--accent-primary)] hover:border-[var(--accent-primary)]"
           >
-            Open Full Module →
+            Try Full Page →
           </Link>
         </div>
 
-        {loading && <p className="text-xs text-[var(--text-secondary)]">Loading live evidence…</p>}
+        {loading && (
+          <p className="text-xs text-[var(--text-secondary)]">
+            Fetching live example from database…
+          </p>
+        )}
 
+        {/* STEP 1 */}
         {step === 1 && (
-          <div className="space-y-3 text-sm text-[var(--text-secondary)]">
-            <p className="text-[var(--text-primary)]">
-              FitGuard AI&apos;s rolling statistical monitor automatically surfaced a high-severity
-              anomaly (sample-size guardrail <span className="font-mono">n ≥ 30</span>):
+          <div className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-5">
+                <p className="text-xs font-medium text-[var(--text-secondary)]">
+                  Before (Normal Time)
+                </p>
+                <p className="mt-2 font-display text-3xl font-bold text-[var(--text-primary)]">
+                  {basePct} out of 100
+                </p>
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                  orders were returned from <strong className="font-mono">{alertWhere}</strong>.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-semantic-rose/40 bg-semantic-rose/10 p-5">
+                <p className="text-xs font-semibold text-semantic-rose">Now (Problem Spotted!)</p>
+                <p className="mt-2 font-display text-3xl font-bold text-semantic-rose">
+                  {currPct} out of 100
+                </p>
+                <p className="mt-1 text-xs text-[var(--text-primary)]">
+                  orders came back — <strong>{currPct - basePct} extra returns</strong> for every
+                  100 packages shipped!
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-2.5 rounded-2xl border border-semantic-emerald/30 bg-semantic-emerald/10 p-4 text-xs text-[var(--text-primary)]">
+              <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-semantic-emerald" />
+              <p>
+                <strong>In simple words:</strong> Delivery delays or packing issues at{" "}
+                <strong>{alertWhere}</strong> started costing the business extra money every single
+                day, so FitGuard AI raised a red flag right away.
+              </p>
+            </div>
+            <p className="font-mono text-[10px] text-[var(--text-secondary)]">
+              Technical note: flagged via rolling anomaly monitor with minimum sample check (n ≥ 30)
+              {alertTop ? ` · z = ${String(alertTop.z_score)}` : ""}.
             </p>
-            {alertTop ? (
-              <div className="rounded-2xl border border-semantic-rose/35 bg-semantic-rose/10 p-4 text-xs">
-                <p className="font-mono font-semibold text-semantic-rose">
-                  {String(alertTop.alert_code)} · {String(alertTop.severity).toUpperCase()}
-                </p>
-                <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
-                  {String(alertTop.segment_value)}: {String(alertTop.baseline_value)}% →{" "}
-                  {String(alertTop.current_value)}% return rate (z={String(alertTop.z_score)})
-                </p>
-                <p className="mt-1">{String(alertTop.recommended_action)}</p>
+          </div>
+        )}
+
+        {/* STEP 2 */}
+        {step === 2 && (
+          <div className="space-y-4">
+            {rcaTop ? (
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-5">
+                  <p className="text-xs text-[var(--text-secondary)]">Most Returned Product</p>
+                  <p className="mt-2 font-display text-lg font-bold text-[var(--accent-primary)]">
+                    {String(rcaTop.segment_label ?? rcaTop.segment_key)}
+                  </p>
+                  <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
+                    Biggest jump in the whole catalog.
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-5">
+                  <p className="text-xs text-[var(--text-secondary)]">Before → After</p>
+                  <p className="mt-2 font-display text-2xl font-bold text-semantic-rose">
+                    {Math.round(Number(rcaTop.baseline_rate_pct))}% →{" "}
+                    {Math.round(Number(rcaTop.current_rate_pct))}%
+                  </p>
+                  <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
+                    Returned items nearly doubled.
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-5">
+                  <p className="text-xs text-[var(--text-secondary)]">Extra Returns Caused</p>
+                  <p className="mt-2 font-display text-2xl font-bold text-[var(--text-primary)]">
+                    +{Math.round(Number(rcaTop.excess_returns))} orders
+                  </p>
+                  <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
+                    Orders that should have stayed sold.
+                  </p>
+                </div>
               </div>
             ) : (
-              <p className="text-xs">
-                Open Smart Alerts and click <strong>Run Fresh Scan</strong> to persist alerts.
+              <p className="text-xs text-[var(--text-secondary)]">
+                Open the Root Cause page to explore product-by-product comparisons.
               </p>
             )}
+            <div className="flex items-start gap-2.5 rounded-2xl border border-semantic-emerald/30 bg-semantic-emerald/10 p-4 text-xs text-[var(--text-primary)]">
+              <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-semantic-emerald" />
+              <p>
+                <strong>In simple words:</strong> Instead of blaming the whole store, the team knows
+                the exact product to inspect first — saving hours of guesswork.
+              </p>
+            </div>
           </div>
         )}
 
-        {step === 2 && (
-          <div className="space-y-3 text-sm">
-            <p className="text-[var(--text-secondary)]">
-              Root Cause Analysis ranked style-level excess returns with Wilson 95% confidence
-              intervals and two-proportion z-tests:
-            </p>
-            {rcaTop && (
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)]/70 p-4">
-                  <p className="text-[11px] text-[var(--text-secondary)]">Top Style Driver</p>
-                  <p className="mt-1 font-mono text-base font-bold text-[var(--accent-primary)]">
-                    {String(rcaTop.segment_key)}
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)]/70 p-4">
-                  <p className="text-[11px] text-[var(--text-secondary)]">Baseline → Current</p>
-                  <p className="mt-1 font-mono text-base font-bold text-semantic-rose">
-                    {String(rcaTop.baseline_rate_pct)}% → {String(rcaTop.current_rate_pct)}%
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)]/70 p-4">
-                  <p className="text-[11px] text-[var(--text-secondary)]">Excess Returns</p>
-                  <p className="mt-1 font-mono text-base font-bold text-[var(--text-primary)]">
-                    +{String(rcaTop.excess_returns)} (z={String(rcaTop.z_score)})
-                  </p>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
+        {/* STEP 3 */}
         {step === 3 && (
-          <div className="space-y-3">
-            <p className="text-sm text-[var(--text-secondary)]">
-              NLP Review Intelligence corroborates the quantitative spike with real anonymized
-              tight-fit complaints:
-            </p>
+          <div className="space-y-4">
             <div className="grid gap-3 md:grid-cols-3">
               {reviewsList.map((rv, i) => (
                 <div
                   key={i}
-                  className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)]/70 p-4 text-xs"
+                  className="space-y-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-4 text-xs"
                 >
-                  <p className="font-semibold text-[var(--text-primary)]">{String(rv.title)}</p>
-                  <p className="mt-1 text-[var(--text-secondary)]">{String(rv.review_text)}</p>
-                  <p className="mt-2 font-mono text-[10px] text-[var(--accent-primary)]">
-                    {String(rv.brand_name)} · ★ {String(rv.rating)}
+                  <p className="font-semibold text-[var(--text-primary)]">
+                    &ldquo;{String(rv.title)}&rdquo;
+                  </p>
+                  <p className="leading-relaxed text-[var(--text-secondary)]">
+                    {String(rv.review_text)}
+                  </p>
+                  <p className="font-mono text-[10px] text-[var(--accent-primary)]">
+                    {String(rv.brand_name)} · Rating {String(rv.rating)}/5
                   </p>
                 </div>
               ))}
             </div>
+            <div className="flex items-start gap-2.5 rounded-2xl border border-semantic-emerald/30 bg-semantic-emerald/10 p-4 text-xs text-[var(--text-primary)]">
+              <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-semantic-emerald" />
+              <p>
+                <strong>In simple words:</strong> Numbers told us <em>returns went up</em>; customer
+                reviews tell us <em>why</em> — e.g. clothes felt too tight or colors looked
+                different from the photo.
+              </p>
+            </div>
           </div>
         )}
 
+        {/* STEP 4 */}
         {step === 4 && riskObj && (
-          <div className="space-y-3">
-            <p className="text-sm text-[var(--text-secondary)]">
-              Our leakage-free Random Forest model scores a pre-purchase UrbanSutra COD Slim Kurta
-              (Size M) and attributes drivers with SHAP:
-            </p>
-            <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)]/70 p-4">
-              <span className="text-sunset-gradient font-mono text-4xl font-bold">
-                {riskObj.return_probability_pct.toFixed(1)}%
-              </span>
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-5">
               <div>
+                <p className="text-[11px] text-[var(--text-secondary)]">Chance of Return</p>
+                <p className="text-sunset-gradient font-mono text-4xl font-bold">
+                  {Math.round(riskObj.return_probability_pct)}%
+                </p>
+              </div>
+              <div className="space-y-1.5">
                 <Badge variant="rose" className="uppercase">
-                  {riskObj.risk_tier} risk
+                  {riskObj.risk_tier} risk order
                 </Badge>
-                <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                  Top drivers:{" "}
-                  {riskObj.top_drivers
-                    .slice(0, 3)
-                    .map((d) => d.label)
-                    .join(" · ")}
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Main warning signs:{" "}
+                  <strong className="text-[var(--text-primary)]">
+                    {riskObj.top_drivers
+                      .slice(0, 3)
+                      .map((d) => d.label)
+                      .join(", ")}
+                  </strong>
                 </p>
               </div>
             </div>
-            <p className="text-xs text-semantic-emerald">
-              <strong>Non-punitive nudge:</strong> {riskObj.recommended_interventions[0]}
-            </p>
+            <div className="flex items-start gap-2.5 rounded-2xl border border-semantic-emerald/30 bg-semantic-emerald/10 p-4 text-xs text-[var(--text-primary)]">
+              <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-semantic-emerald" />
+              <p>
+                <strong>What the store does (helpful, not harsh):</strong>{" "}
+                {riskObj.recommended_interventions[0]}
+              </p>
+            </div>
           </div>
         )}
 
+        {/* STEP 5 */}
         {step === 5 && (
-          <div className="space-y-3 text-sm text-[var(--text-secondary)]">
-            <p className="text-[var(--text-primary)]">
-              Rather than blocking the shopper, FitGuard&apos;s Size &amp; Fit Engine detects
-              empirical <span className="font-mono">too_small</span> return skew on{" "}
-              <strong>UrbanSutra Slim-Fit Kurtas</strong> and recommends sizing up{" "}
-              <span className="font-mono text-semantic-emerald">M → L</span> with clear reasoning
-              and our interactive 3D Fit Envelope.
-            </p>
-            <p className="text-xs">
-              Click <strong>Open Full Module →</strong> above to test custom chest/waist/hip
-              measurements, cold-start fallback, and transparent validation metrics.
-            </p>
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-center gap-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-6 text-center">
+              <div>
+                <p className="text-xs text-[var(--text-secondary)]">Shopper usually buys</p>
+                <p className="mt-1 font-display text-4xl font-bold text-[var(--text-primary)]">M</p>
+              </div>
+              <ArrowRight className="h-6 w-6 text-[var(--accent-primary)]" />
+              <div>
+                <p className="text-xs font-semibold text-semantic-emerald">FitGuard suggests</p>
+                <p className="mt-1 font-display text-4xl font-bold text-semantic-emerald">L</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-2.5 rounded-2xl border border-semantic-emerald/30 bg-semantic-emerald/10 p-4 text-xs text-[var(--text-primary)]">
+              <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-semantic-emerald" />
+              <p>
+                <strong>In simple words:</strong> This brand&apos;s slim-fit kurta runs small — past
+                buyers who bought <strong>M</strong> kept returning it saying &ldquo;too
+                tight&rdquo;. So FitGuard gently recommends <strong>L</strong> right on the product
+                page!
+              </p>
+            </div>
           </div>
         )}
 
+        {/* STEP 6 */}
         {step === 6 && simObj && (
-          <div className="space-y-3">
-            <p className="text-sm text-[var(--text-secondary)]">
-              Rolling out FitGuard recommendations, size-chart fixes, and carrier SLA rebalancing
-              yields the following modeled scenario bands (non-guaranteed):
-            </p>
-            <div className="grid gap-3 sm:grid-cols-3">
+          <div className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-3">
               {simObj.scenarios.map((sc) => (
                 <div
                   key={sc.label}
-                  className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)]/70 p-4"
+                  className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-5"
                 >
-                  <p className="font-mono text-[10px] uppercase text-[var(--text-secondary)]">
-                    {sc.label}
-                  </p>
-                  <p className="mt-1 font-mono text-xl font-bold text-[var(--text-primary)]">
+                  <p className="text-xs font-semibold text-[var(--text-secondary)]">{sc.label}</p>
+                  <p className="mt-2 font-display text-2xl font-bold text-[var(--text-primary)]">
                     {formatINR(sc.net_benefit_inr, true)}
                   </p>
-                  <p className="font-mono text-[11px] text-semantic-emerald">
-                    ROI {sc.roi_pct}% · -{Math.round(sc.avoided_returns)} returns
+                  <p className="mt-1 text-xs text-semantic-emerald">
+                    ~{Math.round(sc.avoided_returns).toLocaleString("en-IN")} fewer returned orders
                   </p>
                 </div>
               ))}
             </div>
+            <div className="flex items-start gap-2.5 rounded-2xl border border-semantic-emerald/30 bg-semantic-emerald/10 p-4 text-xs text-[var(--text-primary)]">
+              <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-semantic-emerald" />
+              <p>
+                <strong>In simple words:</strong> Always show 3 honest estimates (Safe, Likely,
+                Best-Case) so leadership never relies on exaggerated promises.
+              </p>
+            </div>
           </div>
         )}
 
+        {/* STEP 7 */}
         {step === 7 && (
-          <div className="space-y-3 text-sm">
-            <div className="flex items-center gap-2 text-semantic-emerald">
-              <CheckCircle2 className="h-5 w-5" />
-              <span className="font-semibold">Demo Action Preview (Local Sandbox Only)</span>
+          <div className="space-y-4">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-5 text-sm">
+              <div className="flex flex-wrap items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-semantic-emerald" />
+                <span className="font-semibold text-[var(--text-primary)]">
+                  Task Created: Fix UrbanSutra Slim-Fit Size Chart
+                </span>
+                <Badge variant="amber">In Progress</Badge>
+              </div>
+              <p className="mt-2 text-xs text-[var(--text-secondary)]">
+                Assigned to <strong>Product &amp; Sizing Team</strong> · Goal: bring returns back
+                down from 55% toward normal levels and verify after 2 weeks.
+              </p>
             </div>
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)]/70 p-4 text-xs">
-              <p className="font-mono text-[var(--accent-primary)]">
-                ACT-001 · CRITICAL · In Progress
-              </p>
-              <p className="mt-1 font-semibold text-[var(--text-primary)]">
-                UrbanSutra Slim M/L Size Chart Calibration (Owner: Product &amp; Sizing)
-              </p>
-              <p className="mt-1 text-[var(--text-secondary)]">
-                Demo Mode does not mutate shared production data. Visit the full Action Tracker to
-                inspect all 4 seeded interventions and pre/post delta tracking.
+            <div className="flex items-start gap-2.5 rounded-2xl border border-semantic-emerald/30 bg-semantic-emerald/10 p-4 text-xs text-[var(--text-primary)]">
+              <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-semantic-emerald" />
+              <p>
+                <strong>In simple words:</strong> FitGuard tracks every fix from{" "}
+                <em>&ldquo;Found it&rdquo; → &ldquo;Assigned it&rdquo; → &ldquo;Fixed it&rdquo;</em>{" "}
+                so nothing gets forgotten.
               </p>
             </div>
           </div>
         )}
 
-        {step === 8 && copilotObj && (
-          <div className="space-y-3">
-            <p className="text-sm leading-relaxed text-[var(--text-primary)]">
-              {copilotObj.direct_answer}
-            </p>
-            <p className="font-mono text-[11px] text-[var(--text-secondary)]">
-              Period: {copilotObj.period} · Source: {copilotObj.evidence_source}
-            </p>
-            <p className="text-xs text-semantic-emerald">
-              <strong>Next action:</strong> {copilotObj.recommended_action}
-            </p>
+        {/* STEP 8 */}
+        {step === 8 && (
+          <div className="space-y-4">
+            <div className="rounded-2xl border border-[var(--accent-primary)]/35 bg-[var(--accent-soft)] p-4 text-xs font-medium text-[var(--text-primary)]">
+              Question asked:{" "}
+              <strong>&ldquo;Why did the return rate increase recently?&rdquo;</strong>
+            </div>
+            {copilotObj && (
+              <div className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-5">
+                <p className="text-sm leading-relaxed text-[var(--text-primary)]">
+                  {copilotObj.direct_answer}
+                </p>
+                <p className="text-xs text-semantic-emerald">
+                  <strong>Recommended next step:</strong> {copilotObj.recommended_action}
+                </p>
+                <p className="font-mono text-[10px] text-[var(--text-secondary)]">
+                  Checked from real database table: {copilotObj.evidence_source} (no made-up
+                  numbers!)
+                </p>
+              </div>
+            )}
           </div>
         )}
       </section>
