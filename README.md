@@ -14,26 +14,17 @@ Instead of stopping at passive charts, FitGuard AI executes a **closed-loop deci
 
 ## Product Screenshots
 
-### Landing Hero — Interactive 3D Glass Parcel & Aurora Stage
 ![FitGuard AI Landing Hero](docs/screenshots/01-landing-hero.png)
 
-### Executive Intelligence Dashboard (SQL-Verified KPIs, 11 Filters & Channel Breakdown)
 ![Executive Intelligence Dashboard](docs/screenshots/02-executive-dashboard.png)
 
-### AI Size & Fit Recommendation — 3D Fit Envelope & Embeddable Storefront Widget
-![AI Size & Fit Recommendation](docs/screenshots/03-fit-recommendation.png)
+| AI Size & Fit Recommendation | Root Cause Analysis Engine |
+| :---: | :---: |
+| ![AI Size & Fit Recommendation](docs/screenshots/03-fit-recommendation.png) | ![Root Cause Analysis Engine](docs/screenshots/04-root-cause-analysis.png) |
 
-### Root Cause Analysis Engine — Wilson 95% CIs, Pareto Loss & Evidence Drill-Down
-![Root Cause Analysis Engine](docs/screenshots/04-root-cause-analysis.png)
-
-### Grounded AI Business Analyst Copilot (Read-Only SQL Guard & Deterministic Tools)
-![AI Business Analyst Copilot](docs/screenshots/05-ai-copilot.png)
-
-### Custom Brand & Smart CSV Importer (Column Mapper, 1-Click Sample & Export Channels)
-![Custom Brand & CSV Importer](docs/screenshots/06-data-import.png)
-
-### Zero-Flash 3D Logo Analysis Preloader (Light & Dark Mode Aware)
-![FitGuard AI 3D Preloader](docs/screenshots/00-preloader-3d.png)
+| Grounded AI Analyst Copilot | Custom Brand & Smart CSV Importer |
+| :---: | :---: |
+| ![AI Business Analyst Copilot](docs/screenshots/05-ai-copilot.png) | ![Custom Brand & CSV Importer](docs/screenshots/06-data-import.png) |
 
 ---
 
