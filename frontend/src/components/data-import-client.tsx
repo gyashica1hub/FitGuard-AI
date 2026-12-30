@@ -1,10 +1,19 @@
 "use client";
 
-import { ArrowRight, CheckCircle2, Database, Download, UploadCloud } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Database,
+  Download,
+  Sparkles,
+  UploadCloud,
+  Wand2,
+} from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState, type ChangeEvent } from "react";
 
 import { Badge } from "@/components/ui/badge";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { getApiBaseUrl } from "@/lib/api";
 
 interface ImportSummary {
@@ -25,11 +34,90 @@ interface UploadReport {
   errors: { row: number; order_number?: string; error: string }[];
 }
 
+const REQUIRED_FIELDS: { key: string; label: string; aliases: string[] }[] = [
+  { key: "order_number", label: "Order Number", aliases: ["order_id", "order", "name", "id"] },
+  {
+    key: "order_date",
+    label: "Order Date",
+    aliases: ["date", "created_at", "order_created", "created"],
+  },
+  { key: "brand_name", label: "Brand Name", aliases: ["brand", "vendor", "label", "maker"] },
+  {
+    key: "category_name",
+    label: "Category",
+    aliases: ["category", "product_type", "type", "dept"],
+  },
+  {
+    key: "product_name",
+    label: "Product Name",
+    aliases: ["product", "title", "lineitem_name", "item_name", "item"],
+  },
+  { key: "sku", label: "SKU", aliases: ["lineitem_sku", "variant_sku", "code", "style_code"] },
+  { key: "size", label: "Size", aliases: ["variant_size", "selected_size", "apparel_size"] },
+  {
+    key: "unit_price",
+    label: "Unit Price",
+    aliases: ["price", "lineitem_price", "amount", "selling_price", "total"],
+  },
+  {
+    key: "payment_method",
+    label: "Payment Method",
+    aliases: ["payment", "payment_type", "mode", "gateway"],
+  },
+];
+
+function parseCsvHeader(text: string): string[] {
+  const firstLine = text.replace(/^\uFEFF/, "").split(/\r?\n/, 1)[0] ?? "";
+  const headers: string[] = [];
+  let cur = "";
+  let inQuotes = false;
+  for (let i = 0; i < firstLine.length; i++) {
+    const ch = firstLine[i];
+    if (ch === '"') {
+      if (inQuotes && firstLine[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch === "," && !inQuotes) {
+      headers.push(cur.trim());
+      cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur.trim()) headers.push(cur.trim());
+  return headers.filter(Boolean);
+}
+
+function autoMatchHeaders(headers: string[]): Record<string, string> {
+  const normalized = headers.map((h) => ({ raw: h, key: h.toLowerCase().replace(/[\s-]+/g, "_") }));
+  const matched: Record<string, string> = {};
+  for (const field of REQUIRED_FIELDS) {
+    const exact = normalized.find((h) => h.key === field.key);
+    if (exact) {
+      matched[field.key] = exact.raw;
+      continue;
+    }
+    const alias = normalized.find((h) =>
+      field.aliases.some((a) => h.key === a || h.key.includes(a))
+    );
+    if (alias) matched[field.key] = alias.raw;
+  }
+  return matched;
+}
+
 export function DataImportClient() {
   const [summary, setSummary] = useState<ImportSummary | null>(null);
   const [report, setReport] = useState<UploadReport | null>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Smart column mapper state (activated only when uploaded CSV headers differ)
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [csvHeaders, setCsvHeaders] = useState<string[]>([]);
+  const [columnMap, setColumnMap] = useState<Record<string, string>>({});
 
   const loadSummary = useCallback(async () => {
     const res = await fetch(`${getApiBaseUrl()}/import/summary`, { cache: "no-store" });
@@ -40,14 +128,16 @@ export function DataImportClient() {
     void loadSummary();
   }, [loadSummary]);
 
-  const handleFile = async (file: File | null) => {
-    if (!file) return;
+  const uploadWithMap = async (file: File, map?: Record<string, string>) => {
     setUploading(true);
     setError(null);
     setReport(null);
     try {
       const formData = new FormData();
       formData.append("file", file);
+      if (map && Object.keys(map).length > 0) {
+        formData.append("column_map", JSON.stringify(map));
+      }
       const res = await fetch(`${getApiBaseUrl()}/import/orders-csv`, {
         method: "POST",
         body: formData,
@@ -58,6 +148,9 @@ export function DataImportClient() {
         return;
       }
       setReport(data as UploadReport);
+      setPendingFile(null);
+      setCsvHeaders([]);
+      setColumnMap({});
       await loadSummary();
     } catch {
       setError("Could not reach backend upload endpoint.");
@@ -66,10 +159,51 @@ export function DataImportClient() {
     }
   };
 
+  const handleLoadSample = async () => {
+    setUploading(true);
+    setError(null);
+    setReport(null);
+    setPendingFile(null);
+    try {
+      const res = await fetch(`${getApiBaseUrl()}/import/load-sample`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.detail ?? "Could not load sample brands.");
+        return;
+      }
+      setReport(data as UploadReport);
+      await loadSummary();
+    } catch {
+      setError("Could not reach backend sample loader endpoint.");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleFile = async (file: File | null) => {
+    if (!file) return;
+    setError(null);
+    setReport(null);
+    const previewText = await file.slice(0, 8192).text();
+    const headers = parseCsvHeader(previewText);
+    const lowerSet = new Set(headers.map((h) => h.toLowerCase()));
+    const hasAllExact = REQUIRED_FIELDS.every((f) => lowerSet.has(f.key));
+
+    if (headers.length > 0 && !hasAllExact) {
+      setPendingFile(file);
+      setCsvHeaders(headers);
+      setColumnMap(autoMatchHeaders(headers));
+      return;
+    }
+    await uploadWithMap(file);
+  };
+
   const onInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     void handleFile(e.target.files?.[0] ?? null);
     e.target.value = "";
   };
+
+  const allMapped = REQUIRED_FIELDS.every((f) => Boolean(columnMap[f.key]));
 
   return (
     <div className="space-y-6">
@@ -86,20 +220,31 @@ export function DataImportClient() {
             Custom Brand &amp; <span className="text-sunset-gradient">CSV Importer</span>
           </h1>
           <p className="max-w-2xl text-xs text-[var(--text-secondary)]">
-            Upload your own orders, returns, and reviews CSV to analyze any real fashion brand
-            inside FitGuard AI—strictly separated from the synthetic demo dataset via{" "}
+            Upload any Shopify, Flipkart, Meesho, or custom orders CSV—even with different column
+            names—using the built-in smart column mapper. Strictly isolated from demo data via{" "}
             <span className="font-mono">data_source</span>.
           </p>
         </div>
 
-        <a
-          href={`${getApiBaseUrl()}/import/template`}
-          download="fitguard_orders_template.csv"
-          className="glass-pill inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
-        >
-          <Download className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-          Download Sample CSV
-        </a>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            disabled={uploading}
+            onClick={() => void handleLoadSample()}
+            className="sunset-beam-cta inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold disabled:opacity-60"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            Load Sample Brands (1-Click)
+          </button>
+          <a
+            href={`${getApiBaseUrl()}/import/template`}
+            download="fitguard_orders_template.csv"
+            className="glass-pill inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+          >
+            <Download className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+            Download Sample CSV
+          </a>
+        </div>
       </div>
 
       {/* Provenance summary */}
@@ -132,9 +277,9 @@ export function DataImportClient() {
         <p className="font-display text-base font-semibold text-[var(--text-primary)]">
           {uploading ? "Validating & ingesting CSV…" : "Click to choose a .csv file (max 5 MB)"}
         </p>
-        <p className="max-w-xl font-mono text-[11px] text-[var(--text-secondary)]">
-          Required columns: order_number, order_date, brand_name, category_name, product_name, sku,
-          size, unit_price, payment_method
+        <p className="max-w-xl text-xs text-[var(--text-secondary)]">
+          Export directly from Shopify, Flipkart, Meesho, or Excel—if your column headers differ,
+          our <strong>Smart Column Mapper</strong> will match them automatically before import.
         </p>
         <input
           type="file"
@@ -144,6 +289,72 @@ export function DataImportClient() {
           className="hidden"
         />
       </label>
+
+      {/* Smart Column Mapper (shown when CSV headers don't match exact names) */}
+      {pendingFile && (
+        <section className="glass-panel space-y-4 rounded-3xl p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="space-y-0.5">
+              <h2 className="flex items-center gap-2 font-display text-base font-semibold text-[var(--text-primary)]">
+                <Wand2 className="h-4 w-4 text-[var(--accent-primary)]" />
+                Smart Column Mapper · {pendingFile.name}
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Match your CSV columns to FitGuard&apos;s required fields below. Common aliases were
+                auto-selected.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setPendingFile(null);
+                setCsvHeaders([]);
+                setColumnMap({});
+              }}
+              className="rounded-full border border-[var(--border-glass)] px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            >
+              Cancel
+            </button>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {REQUIRED_FIELDS.map((field) => (
+              <div key={field.key} className="space-y-1 text-[11px] text-[var(--text-secondary)]">
+                <span>
+                  {field.label} <span className="font-mono opacity-60">({field.key})</span>
+                </span>
+                <CustomSelect
+                  ariaLabel={`Map ${field.label}`}
+                  value={columnMap[field.key] ?? ""}
+                  onChange={(val) => setColumnMap((prev) => ({ ...prev, [field.key]: val }))}
+                  placeholder="Choose CSV column…"
+                  options={[
+                    { value: "", label: "— Not mapped —" },
+                    ...csvHeaders.map((h) => ({ value: h, label: h })),
+                  ]}
+                />
+              </div>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4">
+            <p className="text-xs text-[var(--text-secondary)]">
+              {allMapped
+                ? "All 9 required fields are mapped and ready to import."
+                : "Map all 9 required fields to enable import."}
+            </p>
+            <button
+              type="button"
+              disabled={!allMapped || uploading}
+              onClick={() => void uploadWithMap(pendingFile, columnMap)}
+              className="sunset-beam-cta inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold disabled:opacity-50"
+            >
+              Confirm &amp; Import
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </section>
+      )}
 
       {error && (
         <div className="rounded-2xl border border-semantic-rose/35 bg-semantic-rose/10 p-4 text-xs text-semantic-rose">
@@ -156,7 +367,13 @@ export function DataImportClient() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-semantic-emerald">
               <CheckCircle2 className="h-5 w-5" />
-              <h2 className="font-display text-base font-semibold">Import Complete</h2>
+              <h2 className="font-display text-base font-semibold">
+                {report.orders_created > 0
+                  ? "Import Complete"
+                  : report.duplicates_skipped > 0
+                    ? "Already Loaded (Duplicates Skipped)"
+                    : "Import Finished"}
+              </h2>
             </div>
             <Link
               href="/app"

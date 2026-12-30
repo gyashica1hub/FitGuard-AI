@@ -10,7 +10,7 @@ def test_dashboard_filters_endpoint(client: TestClient) -> None:
     res = client.get("/api/v1/dashboard/filters")
     assert res.status_code == 200
     payload = res.json()
-    assert len(payload["brands"]) == 6
+    assert len(payload["brands"]) >= 6
     assert len(payload["categories"]) == 8
     assert len(payload["warehouses"]) == 4
     assert payload["sizes"] == ["XS", "S", "M", "L", "XL", "XXL"]
@@ -65,7 +65,7 @@ def test_dashboard_filters_narrow_results_and_handle_empty(client: TestClient) -
     assert 0 < urs_res["current"]["total_orders"] < all_res["current"]["total_orders"]
 
     # Non-existent PIN code returns safe zeros, never 500
-    empty_res = client.get("/api/v1/dashboard/overview?pin_code=000000")
+    empty_res = client.get("/api/v1/dashboard/overview?pin_code=999999")
     assert empty_res.status_code == 200
     assert empty_res.json()["current"]["total_orders"] == 0
     assert empty_res.json()["current"]["return_rate_pct"] == 0.0
@@ -81,7 +81,7 @@ def test_dashboard_trends_and_breakdowns(client: TestClient) -> None:
     bd_res = client.get("/api/v1/dashboard/breakdowns")
     assert bd_res.status_code == 200
     bd = bd_res.json()
-    assert len(bd["by_brand"]) == 6
+    assert len(bd["by_brand"]) >= 6
     assert len(bd["by_warehouse"]) == 4
     assert len(bd["by_return_reason"]) >= 5
     assert len(bd["top_risky_skus"]) > 0

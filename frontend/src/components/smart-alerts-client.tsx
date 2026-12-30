@@ -4,6 +4,7 @@ import { Bell, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
+import { CustomSelect } from "@/components/ui/custom-select";
 import {
   fetchAlerts,
   runAlertScan,
@@ -122,31 +123,31 @@ export function SmartAlertsClient() {
       )}
 
       <div className="flex flex-wrap gap-3">
-        <select
-          aria-label="Filter alert severity"
+        <CustomSelect
+          ariaLabel="Filter alert severity"
           value={severity}
-          onChange={(e) => setSeverity(e.target.value)}
-          className="rounded-xl border border-[var(--border-glass)] bg-[var(--surface-card)] px-3 py-2 text-xs text-[var(--text-primary)]"
-        >
-          <option value="">All Severities</option>
-          <option value="critical">Critical</option>
-          <option value="high">High</option>
-          <option value="medium">Medium</option>
-          <option value="low">Low</option>
-        </select>
-        <select
-          aria-label="Filter alert status"
+          onChange={setSeverity}
+          className="min-w-[150px]"
+          triggerClassName="bg-[var(--surface-card)]"
+          options={[
+            { value: "", label: "All Severities" },
+            { value: "critical", label: "Critical" },
+            { value: "high", label: "High" },
+            { value: "medium", label: "Medium" },
+            { value: "low", label: "Low" },
+          ]}
+        />
+        <CustomSelect
+          ariaLabel="Filter alert status"
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-xl border border-[var(--border-glass)] bg-[var(--surface-card)] px-3 py-2 text-xs text-[var(--text-primary)]"
-        >
-          <option value="">All Statuses</option>
-          {STATUS_OPTIONS.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
-        </select>
+          onChange={setStatusFilter}
+          className="min-w-[155px]"
+          triggerClassName="bg-[var(--surface-card)]"
+          options={[
+            { value: "", label: "All Statuses" },
+            ...STATUS_OPTIONS.map((s) => ({ value: s, label: s })),
+          ]}
+        />
       </div>
 
       <div className="space-y-4">
@@ -176,20 +177,14 @@ export function SmartAlertsClient() {
                   </h2>
                 </div>
 
-                <select
-                  aria-label={`Status for ${a.alert_code}`}
+                <CustomSelect
+                  ariaLabel={`Status for ${a.alert_code}`}
                   value={a.status}
-                  onChange={(e) =>
-                    void handleStatusChange(a.id, e.target.value as SmartAlertItem["status"])
-                  }
-                  className="rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-1.5 font-mono text-xs text-[var(--text-primary)]"
-                >
-                  {STATUS_OPTIONS.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => void handleStatusChange(a.id, val as SmartAlertItem["status"])}
+                  className="min-w-[150px]"
+                  triggerClassName="py-1.5 font-mono"
+                  options={STATUS_OPTIONS.map((s) => ({ value: s, label: s }))}
+                />
               </div>
 
               <p className="text-xs text-[var(--text-secondary)]">

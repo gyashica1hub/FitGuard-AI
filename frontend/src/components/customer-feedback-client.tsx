@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import { Badge } from "@/components/ui/badge";
+import { CustomSelect } from "@/components/ui/custom-select";
 import {
   classifyReview,
   fetchNlpEvaluation,
@@ -86,20 +87,22 @@ export function CustomerFeedbackClient() {
           </p>
         </div>
 
-        <select
-          aria-label="Filter reviews by brand"
+        <CustomSelect
+          ariaLabel="Filter reviews by brand"
           value={brandCode}
-          onChange={(e) => setBrandCode(e.target.value)}
-          className="rounded-xl border border-[var(--border-glass)] bg-[var(--surface-card)] px-3 py-2 text-xs text-[var(--text-primary)]"
-        >
-          <option value="">All Brands</option>
-          <option value="BR-URS">UrbanSutra</option>
-          <option value="BR-KYT">Kaya Thread</option>
-          <option value="BR-DCD">Deccan Drape</option>
-          <option value="BR-VSL">Vastra Loom</option>
-          <option value="BR-NRW">NoirWeave</option>
-          <option value="BR-MTC">Mitti &amp; Co.</option>
-        </select>
+          onChange={setBrandCode}
+          className="min-w-[165px]"
+          triggerClassName="bg-[var(--surface-card)]"
+          options={[
+            { value: "", label: "All Brands" },
+            { value: "BR-URS", label: "UrbanSutra" },
+            { value: "BR-KYT", label: "Kaya Thread" },
+            { value: "BR-DCD", label: "Deccan Drape" },
+            { value: "BR-VSL", label: "Vastra Loom" },
+            { value: "BR-NRW", label: "NoirWeave" },
+            { value: "BR-MTC", label: "Mitti & Co." },
+          ]}
+        />
       </div>
 
       {/* Sentiment KPI strip */}
@@ -275,19 +278,20 @@ export function CustomerFeedbackClient() {
           <h2 className="font-display text-base font-semibold text-[var(--text-primary)]">
             Anonymized Review Evidence &amp; Aspect Keywords
           </h2>
-          <select
-            aria-label="Filter evidence by complaint aspect"
+          <CustomSelect
+            ariaLabel="Filter evidence by complaint aspect"
             value={aspectFilter}
-            onChange={(e) => setAspectFilter(e.target.value)}
-            className="rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-1.5 text-xs text-[var(--text-primary)]"
-          >
-            <option value="">All Aspects</option>
-            {(overview?.aspects ?? []).map((a) => (
-              <option key={a.aspect} value={a.aspect}>
-                {a.label} ({a.count})
-              </option>
-            ))}
-          </select>
+            onChange={setAspectFilter}
+            className="min-w-[200px]"
+            triggerClassName="py-1.5"
+            options={[
+              { value: "", label: "All Aspects" },
+              ...(overview?.aspects ?? []).map((a) => ({
+                value: a.aspect,
+                label: `${a.label} (${a.count})`,
+              })),
+            ]}
+          />
         </div>
 
         <div className="grid gap-3 md:grid-cols-2">

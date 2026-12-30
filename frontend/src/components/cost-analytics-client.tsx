@@ -14,6 +14,7 @@ import {
 } from "recharts";
 
 import { Badge } from "@/components/ui/badge";
+import { CustomSelect } from "@/components/ui/custom-select";
 import {
   fetchCostAnalytics,
   saveCostAssumptions,
@@ -205,18 +206,20 @@ export function CostAnalyticsClient() {
           <h2 className="font-display text-base font-semibold text-[var(--text-primary)]">
             Cost Breakdown by Segment
           </h2>
-          <select
-            aria-label="Cost breakdown dimension"
+          <CustomSelect
+            ariaLabel="Cost breakdown dimension"
             value={slice}
-            onChange={(e) => setSlice(e.target.value as typeof slice)}
-            className="rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-1.5 text-xs text-[var(--text-primary)]"
-          >
-            <option value="by_brand">Brand</option>
-            <option value="by_warehouse">Warehouse</option>
-            <option value="by_region">Region</option>
-            <option value="by_reason">Return Reason</option>
-            <option value="by_qc_grade">QC Grade</option>
-          </select>
+            onChange={(val) => setSlice(val as typeof slice)}
+            className="min-w-[155px]"
+            triggerClassName="py-1.5"
+            options={[
+              { value: "by_brand", label: "Brand" },
+              { value: "by_warehouse", label: "Warehouse" },
+              { value: "by_region", label: "Region" },
+              { value: "by_reason", label: "Return Reason" },
+              { value: "by_qc_grade", label: "QC Grade" },
+            ]}
+          />
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-xs">

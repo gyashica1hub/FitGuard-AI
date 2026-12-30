@@ -14,6 +14,7 @@ import {
 } from "recharts";
 
 import { Badge } from "@/components/ui/badge";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { formatINR } from "@/lib/dashboard-api";
 import {
   fetchDrilldownEvidence,
@@ -100,29 +101,27 @@ export function RootCauseClient() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <select
-            aria-label="RCA dimension"
+          <CustomSelect
+            ariaLabel="RCA dimension"
             value={dimension}
-            onChange={(e) => setDimension(e.target.value)}
-            className="rounded-xl border border-[var(--border-glass)] bg-[var(--surface-card)] px-3 py-2 text-xs text-[var(--text-primary)]"
-          >
-            {DIMENSIONS.map((d) => (
-              <option key={d.value} value={d.value}>
-                Group by: {d.label}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Minimum sample size"
-            value={minSample}
-            onChange={(e) => setMinSample(Number(e.target.value))}
-            className="rounded-xl border border-[var(--border-glass)] bg-[var(--surface-card)] px-3 py-2 font-mono text-xs text-[var(--text-primary)]"
-          >
-            <option value={20}>Min n ≥ 20</option>
-            <option value={30}>Min n ≥ 30</option>
-            <option value={75}>Min n ≥ 75</option>
-            <option value={150}>Min n ≥ 150</option>
-          </select>
+            onChange={setDimension}
+            className="min-w-[180px]"
+            triggerClassName="bg-[var(--surface-card)]"
+            options={DIMENSIONS.map((d) => ({ value: d.value, label: `Group by: ${d.label}` }))}
+          />
+          <CustomSelect
+            ariaLabel="Minimum sample size"
+            value={String(minSample)}
+            onChange={(val) => setMinSample(Number(val))}
+            className="min-w-[130px]"
+            triggerClassName="bg-[var(--surface-card)] font-mono"
+            options={[
+              { value: "20", label: "Min n ≥ 20" },
+              { value: "30", label: "Min n ≥ 30" },
+              { value: "75", label: "Min n ≥ 75" },
+              { value: "150", label: "Min n ≥ 150" },
+            ]}
+          />
         </div>
       </div>
 
@@ -324,19 +323,20 @@ export function RootCauseClient() {
               concurrent festival/discount/SLA rate changes.
             </p>
           </div>
-          <select
-            aria-label="Decomposition brand"
+          <CustomSelect
+            ariaLabel="Decomposition brand"
             value={mixBrand}
-            onChange={(e) => setMixBrand(e.target.value)}
-            className="rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]"
-          >
-            <option value="BR-MTC">Mitti &amp; Co. (SC-05)</option>
-            <option value="BR-URS">UrbanSutra (SC-01)</option>
-            <option value="BR-KYT">Kaya Thread (SC-03)</option>
-            <option value="BR-DCD">Deccan Drape (SC-04)</option>
-            <option value="BR-VSL">Vastra Loom (Control)</option>
-            <option value="ALL">All Brands</option>
-          </select>
+            onChange={setMixBrand}
+            className="min-w-[190px]"
+            options={[
+              { value: "BR-MTC", label: "Mitti & Co. (SC-05)" },
+              { value: "BR-URS", label: "UrbanSutra (SC-01)" },
+              { value: "BR-KYT", label: "Kaya Thread (SC-03)" },
+              { value: "BR-DCD", label: "Deccan Drape (SC-04)" },
+              { value: "BR-VSL", label: "Vastra Loom (Control)" },
+              { value: "ALL", label: "All Brands" },
+            ]}
+          />
         </div>
 
         {mixData && (

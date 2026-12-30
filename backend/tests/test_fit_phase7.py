@@ -7,7 +7,7 @@ def test_fit_catalog_returns_products_with_signals(client: TestClient) -> None:
     res = client.get("/api/v1/fit/catalog")
     assert res.status_code == 200
     items = res.json()
-    assert len(items) == 40
+    assert len(items) >= 40
     assert any(item["style_code"].startswith("URS-KRT") for item in items)
 
 

@@ -24,6 +24,7 @@ import {
 } from "recharts";
 
 import { Badge } from "@/components/ui/badge";
+import { CustomSelect } from "@/components/ui/custom-select";
 import {
   fetchDashboardBreakdowns,
   fetchDashboardFilters,
@@ -287,7 +288,7 @@ export function ExecutiveDashboard() {
       </div>
 
       {/* Multi-dimensional filter toolbar */}
-      <section className="glass-panel rounded-2xl p-4 sm:p-5">
+      <section className="glass-panel relative z-30 rounded-2xl p-4 sm:p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
             <Filter className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
@@ -327,110 +328,79 @@ export function ExecutiveDashboard() {
             onChange={(e) => updateFilter("end_date", e.target.value)}
             className="rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 font-mono text-xs text-[var(--text-primary)]"
           />
-          <select
-            aria-label="Filter by brand"
+          <CustomSelect
+            ariaLabel="Filter by brand"
             value={query.brand_code ?? ""}
-            onChange={(e) => updateFilter("brand_code", e.target.value)}
-            className="rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]"
-          >
-            <option value="">All Brands</option>
-            {options?.brands.map((b) => (
-              <option key={b.value} value={b.value}>
-                {b.label}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Filter by category"
+            onChange={(val) => updateFilter("brand_code", val)}
+            options={[
+              { value: "", label: "All Brands" },
+              ...(options?.brands.map((b) => ({ value: b.value, label: b.label })) ?? []),
+            ]}
+          />
+          <CustomSelect
+            ariaLabel="Filter by category"
             value={query.category_code ?? ""}
-            onChange={(e) => updateFilter("category_code", e.target.value)}
-            className="rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]"
-          >
-            <option value="">All Categories</option>
-            {options?.categories.map((c) => (
-              <option key={c.value} value={c.value}>
-                {c.label}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Filter by size"
+            onChange={(val) => updateFilter("category_code", val)}
+            options={[
+              { value: "", label: "All Categories" },
+              ...(options?.categories.map((c) => ({ value: c.value, label: c.label })) ?? []),
+            ]}
+          />
+          <CustomSelect
+            ariaLabel="Filter by size"
             value={query.size ?? ""}
-            onChange={(e) => updateFilter("size", e.target.value)}
-            className="rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]"
-          >
-            <option value="">All Sizes</option>
-            {options?.sizes.map((s) => (
-              <option key={s} value={s}>
-                Size {s}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Filter by region"
+            onChange={(val) => updateFilter("size", val)}
+            options={[
+              { value: "", label: "All Sizes" },
+              ...(options?.sizes.map((s) => ({ value: s, label: `Size ${s}` })) ?? []),
+            ]}
+          />
+          <CustomSelect
+            ariaLabel="Filter by region"
             value={query.region ?? ""}
-            onChange={(e) => updateFilter("region", e.target.value)}
-            className="rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]"
-          >
-            <option value="">All Regions</option>
-            {options?.regions.map((r) => (
-              <option key={r} value={r}>
-                {r}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Filter by warehouse"
+            onChange={(val) => updateFilter("region", val)}
+            options={[
+              { value: "", label: "All Regions" },
+              ...(options?.regions.map((r) => ({ value: r, label: r })) ?? []),
+            ]}
+          />
+          <CustomSelect
+            ariaLabel="Filter by warehouse"
             value={query.warehouse_code ?? ""}
-            onChange={(e) => updateFilter("warehouse_code", e.target.value)}
-            className="rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]"
-          >
-            <option value="">All Warehouses</option>
-            {options?.warehouses.map((w) => (
-              <option key={w.value} value={w.value}>
-                {w.label}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Filter by payment method"
+            onChange={(val) => updateFilter("warehouse_code", val)}
+            options={[
+              { value: "", label: "All Warehouses" },
+              ...(options?.warehouses.map((w) => ({ value: w.value, label: w.label })) ?? []),
+            ]}
+          />
+          <CustomSelect
+            ariaLabel="Filter by payment method"
             value={query.payment_method ?? ""}
-            onChange={(e) => updateFilter("payment_method", e.target.value)}
-            className="rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]"
-          >
-            <option value="">All Payments</option>
-            {options?.payment_methods.map((pm) => (
-              <option key={pm} value={pm}>
-                {pm}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Filter by customer segment"
+            onChange={(val) => updateFilter("payment_method", val)}
+            options={[
+              { value: "", label: "All Payments" },
+              ...(options?.payment_methods.map((pm) => ({ value: pm, label: pm })) ?? []),
+            ]}
+          />
+          <CustomSelect
+            ariaLabel="Filter by customer segment"
             value={query.customer_segment ?? ""}
-            onChange={(e) => updateFilter("customer_segment", e.target.value)}
-            className="rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]"
-          >
-            <option value="">All Segments</option>
-            {options?.customer_segments.map((seg) => (
-              <option key={seg} value={seg}>
-                {seg}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Filter by return reason"
+            onChange={(val) => updateFilter("customer_segment", val)}
+            options={[
+              { value: "", label: "All Segments" },
+              ...(options?.customer_segments.map((seg) => ({ value: seg, label: seg })) ?? []),
+            ]}
+          />
+          <CustomSelect
+            ariaLabel="Filter by return reason"
             value={query.reason_code ?? ""}
-            onChange={(e) => updateFilter("reason_code", e.target.value)}
-            className="rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]"
-          >
-            <option value="">All Return Reasons</option>
-            {options?.return_reasons.map((rr) => (
-              <option key={rr.value} value={rr.value}>
-                {rr.label}
-              </option>
-            ))}
-          </select>
+            onChange={(val) => updateFilter("reason_code", val)}
+            options={[
+              { value: "", label: "All Return Reasons" },
+              ...(options?.return_reasons.map((rr) => ({ value: rr.value, label: rr.label })) ??
+                []),
+            ]}
+          />
         </div>
       </section>
 

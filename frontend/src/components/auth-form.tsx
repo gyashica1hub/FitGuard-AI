@@ -8,6 +8,7 @@ import { useState, type FormEvent } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button-link";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { getApiBaseUrl } from "@/lib/api";
 
 const ROLE_OPTIONS = [
@@ -110,20 +111,16 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         </label>
 
         {isSignup && (
-          <label className="block space-y-1 text-xs font-medium text-[var(--text-secondary)]">
+          <div className="space-y-1 text-xs font-medium text-[var(--text-secondary)]">
             <span>Role</span>
-            <select
+            <CustomSelect
+              ariaLabel="Role"
               value={role}
-              onChange={(e) => setRole(e.target.value)}
-              className="w-full rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3.5 py-2.5 text-sm text-[var(--text-primary)]"
-            >
-              {ROLE_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </label>
+              onChange={setRole}
+              triggerClassName="px-3.5 py-2.5 text-sm"
+              options={ROLE_OPTIONS}
+            />
+          </div>
         )}
 
         {error && (

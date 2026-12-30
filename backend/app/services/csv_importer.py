@@ -260,8 +260,16 @@ def _resolve_reason(db: Session, reason_text: str) -> ReturnReason:
     return next((r for r in all_reasons if r.code == "CHANGED_MIND"), all_reasons[0])
 
 
-def import_orders_csv(db: Session, content_bytes: bytes) -> dict[str, Any]:
-    """Validate and ingest a retailer CSV into FitGuard AI (`data_source = 'user_upload'`)."""
+def import_orders_csv(
+    db: Session,
+    content_bytes: bytes,
+    column_map: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    """Validate and ingest a retailer CSV into FitGuard AI (`data_source = 'user_upload'`).
+
+    Optional `column_map` maps FitGuard field names (e.g. `brand_name`) to source CSV headers
+    (e.g. `Vendor`) so Shopify/Flipkart/generic exports work without manual renaming.
+    """
     if len(content_bytes) > MAX_UPLOAD_BYTES:
         raise ValueError("CSV exceeds maximum allowed size of 5 MB.")
     try:
@@ -274,7 +282,20 @@ def import_orders_csv(db: Session, content_bytes: bytes) -> dict[str, Any]:
         raise ValueError("CSV file is empty or missing header row.")
 
     headers_norm = [h.strip().lower() for h in reader.fieldnames if h]
-    missing = [col for col in REQUIRED_COLUMNS if col not in headers_norm]
+    norm_map: dict[str, str] = {}
+    if column_map:
+        for target_field, source_header in column_map.items():
+            tf = target_field.strip().lower()
+            sh = source_header.strip().lower()
+            if tf and sh:
+                norm_map[tf] = sh
+
+    effective_headers = set(headers_norm)
+    for target_field, source_header in norm_map.items():
+        if source_header in effective_headers:
+            effective_headers.add(target_field)
+
+    missing = [col for col in REQUIRED_COLUMNS if col not in effective_headers]
     if missing:
         raise ValueError(f"Missing required column(s): {', '.join(missing)}.")
 
@@ -292,6 +313,10 @@ def import_orders_csv(db: Session, content_bytes: bytes) -> dict[str, Any]:
 
     for idx, raw_row in enumerate(rows, start=2):
         row = {k.strip().lower(): (v or "").strip() for k, v in raw_row.items() if k}
+        if norm_map:
+            for target_field, source_header in norm_map.items():
+                if source_header in row:
+                    row[target_field] = row[source_header]
         order_num = row.get("order_number", "")
         if not order_num:
             errors.append({"row": idx, "error": "Blank order_number"})

@@ -15,6 +15,7 @@ import {
 
 import { FitEnvelopeStage } from "@/components/fit-envelope-stage";
 import { Badge } from "@/components/ui/badge";
+import { CustomSelect } from "@/components/ui/custom-select";
 import {
   fetchFitCatalog,
   fetchFitValidation,
@@ -120,20 +121,18 @@ export function FitRecommendationClient() {
             Product &amp; Measurements
           </h2>
 
-          <label className="block space-y-1 text-[11px] text-[var(--text-secondary)]">
+          <div className="space-y-1 text-[11px] text-[var(--text-secondary)]">
             <span>Select Product</span>
-            <select
-              value={productId}
-              onChange={(e) => setProductId(Number(e.target.value))}
-              className="w-full rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]"
-            >
-              {catalog.map((p) => (
-                <option key={p.product_id} value={p.product_id}>
-                  {p.brand_name} — {p.name} ({p.fit_type})
-                </option>
-              ))}
-            </select>
-          </label>
+            <CustomSelect
+              ariaLabel="Select Product"
+              value={String(productId)}
+              onChange={(val) => setProductId(Number(val))}
+              options={catalog.map((p) => ({
+                value: String(p.product_id),
+                label: `${p.brand_name} — ${p.name} (${p.fit_type})`,
+              }))}
+            />
+          </div>
 
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="space-y-1 text-[11px] text-[var(--text-secondary)]">
@@ -169,36 +168,32 @@ export function FitRecommendationClient() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="space-y-1 text-[11px] text-[var(--text-secondary)]">
+            <div className="space-y-1 text-[11px] text-[var(--text-secondary)]">
               <span>Usual Size (Fallback)</span>
-              <select
+              <CustomSelect
+                ariaLabel="Usual Size"
                 value={usualSize}
-                onChange={(e) => setUsualSize(e.target.value)}
-                className="w-full rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]"
-              >
-                <option value="">None (Cold Start)</option>
-                {["XS", "S", "M", "L", "XL", "XXL"].map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </select>
-            </label>
+                onChange={setUsualSize}
+                options={[
+                  { value: "", label: "None (Cold Start)" },
+                  ...["XS", "S", "M", "L", "XL", "XXL"].map((s) => ({ value: s, label: s })),
+                ]}
+              />
+            </div>
 
-            <label className="space-y-1 text-[11px] text-[var(--text-secondary)]">
+            <div className="space-y-1 text-[11px] text-[var(--text-secondary)]">
               <span>Preferred Fit</span>
-              <select
+              <CustomSelect
+                ariaLabel="Preferred Fit"
                 value={preferredFit}
-                onChange={(e) =>
-                  setPreferredFit(e.target.value as "slim" | "regular" | "oversized")
-                }
-                className="w-full rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]"
-              >
-                <option value="slim">Slim / Tailored</option>
-                <option value="regular">Regular</option>
-                <option value="oversized">Oversized / Relaxed</option>
-              </select>
-            </label>
+                onChange={(val) => setPreferredFit(val as "slim" | "regular" | "oversized")}
+                options={[
+                  { value: "slim", label: "Slim / Tailored" },
+                  { value: "regular", label: "Regular" },
+                  { value: "oversized", label: "Oversized / Relaxed" },
+                ]}
+              />
+            </div>
           </div>
 
           <label className="flex items-center gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)]/70 p-3 text-xs text-[var(--text-primary)]">

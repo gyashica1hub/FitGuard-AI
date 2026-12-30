@@ -4,6 +4,7 @@ import { ClipboardCheck, Plus, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { getApiBaseUrl } from "@/lib/api";
 
 interface ActionItem {
@@ -232,20 +233,14 @@ export function ActionTrackerClient() {
                 </h2>
               </div>
 
-              <select
-                aria-label={`Status for ${a.issue_code}`}
+              <CustomSelect
+                ariaLabel={`Status for ${a.issue_code}`}
                 value={a.status}
-                onChange={(e) =>
-                  void handleStatusChange(a.id, e.target.value as ActionItem["status"])
-                }
-                className="rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-1.5 font-mono text-xs text-[var(--text-primary)]"
-              >
-                {STATUSES.map((s) => (
-                  <option key={s} value={s}>
-                    {s.replace("_", " ")}
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => void handleStatusChange(a.id, val as ActionItem["status"])}
+                className="min-w-[165px]"
+                triggerClassName="py-1.5 font-mono"
+                options={STATUSES.map((s) => ({ value: s, label: s.replace("_", " ") }))}
+              />
             </div>
 
             <p className="text-xs leading-relaxed text-[var(--text-secondary)]">

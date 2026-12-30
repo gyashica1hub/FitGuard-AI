@@ -120,3 +120,37 @@ def test_import_csv_ingests_custom_brand_and_skips_duplicates(client: TestClient
         assert summary["orders_by_source"].get("user_upload", 0) >= 1
     finally:
         _cleanup_test_upload(uid, brand_name)
+
+
+def test_import_csv_with_column_map_and_load_sample(client: TestClient) -> None:
+    uid = uuid.uuid4().hex[:6].upper()
+    brand_name = f"TestBrand {uid}"
+    shopify_like_csv = (
+        "Name,Created at,Vendor,Product Type,Title,Variant SKU,Size,Lineitem Price,Payment\n"
+        f"UPT-{uid}-9,2026-12-28,{brand_name},Kurtas,Mapped Kurta,TB-{uid}-S,S,1499,UPI\n"
+    ).encode()
+    col_map = (
+        '{"order_number":"Name","order_date":"Created at","brand_name":"Vendor",'
+        '"category_name":"Product Type","product_name":"Title","sku":"Variant SKU",'
+        '"size":"Size","unit_price":"Lineitem Price","payment_method":"Payment"}'
+    )
+    try:
+        r = client.post(
+            "/api/v1/import/orders-csv",
+            files={"file": ("shopify.csv", shopify_like_csv, "text/csv")},
+            data={"column_map": col_map},
+        )
+        assert r.status_code == 200
+        body = r.json()
+        assert body["orders_created"] == 1
+        assert brand_name in body["new_brands_added"]
+    finally:
+        _cleanup_test_upload(uid, brand_name)
+
+    # Bad JSON column_map rejected cleanly
+    r_bad = client.post(
+        "/api/v1/import/orders-csv",
+        files={"file": ("shopify.csv", shopify_like_csv, "text/csv")},
+        data={"column_map": "not-json"},
+    )
+    assert r_bad.status_code == 400

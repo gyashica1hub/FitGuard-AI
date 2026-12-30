@@ -15,6 +15,7 @@ import {
 } from "recharts";
 
 import { Badge } from "@/components/ui/badge";
+import { CustomSelect } from "@/components/ui/custom-select";
 import {
   predictOrderRisk,
   type RiskPredictionRequest,
@@ -159,109 +160,104 @@ export function RiskPredictionClient() {
           </h2>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="space-y-1 text-[11px] text-[var(--text-secondary)]">
+            <div className="space-y-1 text-[11px] text-[var(--text-secondary)]">
               <span>Brand</span>
-              <select
+              <CustomSelect
+                ariaLabel="Brand"
                 value={form.brand_code}
-                onChange={(e) => update("brand_code", e.target.value)}
-                className="w-full rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]"
-              >
-                <option value="BR-URS">UrbanSutra</option>
-                <option value="BR-KYT">Kaya Thread</option>
-                <option value="BR-DCD">Deccan Drape</option>
-                <option value="BR-VSL">Vastra Loom</option>
-                <option value="BR-NRW">NoirWeave</option>
-                <option value="BR-MTC">Mitti &amp; Co.</option>
-              </select>
-            </label>
+                onChange={(val) => update("brand_code", val)}
+                options={[
+                  { value: "BR-URS", label: "UrbanSutra" },
+                  { value: "BR-KYT", label: "Kaya Thread" },
+                  { value: "BR-DCD", label: "Deccan Drape" },
+                  { value: "BR-VSL", label: "Vastra Loom" },
+                  { value: "BR-NRW", label: "NoirWeave" },
+                  { value: "BR-MTC", label: "Mitti & Co." },
+                ]}
+              />
+            </div>
 
-            <label className="space-y-1 text-[11px] text-[var(--text-secondary)]">
+            <div className="space-y-1 text-[11px] text-[var(--text-secondary)]">
               <span>Category</span>
-              <select
+              <CustomSelect
+                ariaLabel="Category"
                 value={form.category_code}
-                onChange={(e) => update("category_code", e.target.value)}
-                className="w-full rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]"
-              >
-                <option value="CAT-KRT">Kurtas</option>
-                <option value="CAT-DRS">Dresses</option>
-                <option value="CAT-TRS">Trousers</option>
-                <option value="CAT-SRT">Shirts</option>
-                <option value="CAT-SAR">Sarees</option>
-                <option value="CAT-ETP">Ethnic Tops</option>
-                <option value="CAT-JKT">Jackets</option>
-                <option value="CAT-TSH">T-Shirts</option>
-              </select>
-            </label>
+                onChange={(val) => update("category_code", val)}
+                options={[
+                  { value: "CAT-KRT", label: "Kurtas" },
+                  { value: "CAT-DRS", label: "Dresses" },
+                  { value: "CAT-TRS", label: "Trousers" },
+                  { value: "CAT-SRT", label: "Shirts" },
+                  { value: "CAT-SAR", label: "Sarees" },
+                  { value: "CAT-ETP", label: "Ethnic Tops" },
+                  { value: "CAT-JKT", label: "Jackets" },
+                  { value: "CAT-TSH", label: "T-Shirts" },
+                ]}
+              />
+            </div>
 
-            <label className="space-y-1 text-[11px] text-[var(--text-secondary)]">
+            <div className="space-y-1 text-[11px] text-[var(--text-secondary)]">
               <span>Fit Type</span>
-              <select
+              <CustomSelect
+                ariaLabel="Fit Type"
                 value={form.fit_type}
-                onChange={(e) =>
-                  update("fit_type", e.target.value as RiskPredictionRequest["fit_type"])
-                }
-                className="w-full rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]"
-              >
-                <option value="slim">Slim</option>
-                <option value="regular">Regular</option>
-                <option value="oversized">Oversized</option>
-              </select>
-            </label>
+                onChange={(val) => update("fit_type", val as RiskPredictionRequest["fit_type"])}
+                options={[
+                  { value: "slim", label: "Slim" },
+                  { value: "regular", label: "Regular" },
+                  { value: "oversized", label: "Oversized" },
+                ]}
+              />
+            </div>
 
-            <label className="space-y-1 text-[11px] text-[var(--text-secondary)]">
+            <div className="space-y-1 text-[11px] text-[var(--text-secondary)]">
               <span>Size</span>
-              <select
+              <CustomSelect
+                ariaLabel="Size"
                 value={form.selected_size}
-                onChange={(e) =>
-                  update("selected_size", e.target.value as RiskPredictionRequest["selected_size"])
+                onChange={(val) =>
+                  update("selected_size", val as RiskPredictionRequest["selected_size"])
                 }
-                className="w-full rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]"
-              >
-                {(["XS", "S", "M", "L", "XL", "XXL"] as const).map((sz) => (
-                  <option key={sz} value={sz}>
-                    {sz}
-                  </option>
-                ))}
-              </select>
-            </label>
+                options={(["XS", "S", "M", "L", "XL", "XXL"] as const).map((sz) => ({
+                  value: sz,
+                  label: sz,
+                }))}
+              />
+            </div>
 
-            <label className="space-y-1 text-[11px] text-[var(--text-secondary)]">
+            <div className="space-y-1 text-[11px] text-[var(--text-secondary)]">
               <span>Payment Method</span>
-              <select
+              <CustomSelect
+                ariaLabel="Payment Method"
                 value={form.payment_method}
-                onChange={(e) =>
-                  update(
-                    "payment_method",
-                    e.target.value as RiskPredictionRequest["payment_method"]
-                  )
+                onChange={(val) =>
+                  update("payment_method", val as RiskPredictionRequest["payment_method"])
                 }
-                className="w-full rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]"
-              >
-                <option value="COD">COD</option>
-                <option value="UPI">UPI</option>
-                <option value="CARD">CARD</option>
-                <option value="WALLET">WALLET</option>
-              </select>
-            </label>
+                options={[
+                  { value: "COD", label: "COD" },
+                  { value: "UPI", label: "UPI" },
+                  { value: "CARD", label: "CARD" },
+                  { value: "WALLET", label: "WALLET" },
+                ]}
+              />
+            </div>
 
-            <label className="space-y-1 text-[11px] text-[var(--text-secondary)]">
+            <div className="space-y-1 text-[11px] text-[var(--text-secondary)]">
               <span>Customer Segment</span>
-              <select
+              <CustomSelect
+                ariaLabel="Customer Segment"
                 value={form.customer_segment}
-                onChange={(e) =>
-                  update(
-                    "customer_segment",
-                    e.target.value as RiskPredictionRequest["customer_segment"]
-                  )
+                onChange={(val) =>
+                  update("customer_segment", val as RiskPredictionRequest["customer_segment"])
                 }
-                className="w-full rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]"
-              >
-                <option value="new">New</option>
-                <option value="regular">Regular</option>
-                <option value="loyal">Loyal</option>
-                <option value="value_hunter">Value Hunter</option>
-              </select>
-            </label>
+                options={[
+                  { value: "new", label: "New" },
+                  { value: "regular", label: "Regular" },
+                  { value: "loyal", label: "Loyal" },
+                  { value: "value_hunter", label: "Value Hunter" },
+                ]}
+              />
+            </div>
 
             <label className="space-y-1 text-[11px] text-[var(--text-secondary)]">
               <span>Item Price (INR)</span>

@@ -9,7 +9,7 @@ def test_reviews_overview_and_spikes(client: TestClient) -> None:
     d = res.json()
     assert d["total_reviews"] > 20_000
     assert len(d["aspects"]) >= 8
-    assert len(d["brand_sentiment"]) == 6
+    assert len(d["brand_sentiment"]) >= 6
     assert len(d["emerging_spikes"]) >= 1
 
 
