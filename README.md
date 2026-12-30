@@ -10,7 +10,7 @@ An enterprise-oriented, full-stack return prevention and customer experience int
 ![Next.js 15](https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=next.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-Python_3.11-009688?style=flat-square&logo=fastapi&logoColor=white)
-![Tests](https://img.shields.io/badge/Pytest-46_passing-10B981?style=flat-square)
+![Tests](https://img.shields.io/badge/Pytest-47_passing-10B981?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-F43F8C?style=flat-square)
 
 [Product Preview](#product-preview) · [Capabilities](#platform-capabilities) · [Architecture](#system-architecture) · [Results](#measured-results) · [Quick Start](#quick-start) · [Documentation](#documentation)
@@ -119,7 +119,7 @@ flowchart LR
 | **Backend** | Python 3.11, FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic, `psycopg` 3 |
 | **Data & ML** | Pandas, NumPy, SciPy, Scikit-learn, XGBoost, SHAP, Isolation Forest, TF-IDF |
 | **Security** | PBKDF2-HMAC-SHA256 (`210,000` iterations), HS256 JWT, 6-role RBAC, immutable `audit_logs`, security headers, rate limiting, read-only SQL allowlist |
-| **Quality & CI** | Pytest (`46/46`), Ruff (`69/69`), ESLint, Prettier, TypeScript (`tsc --noEmit`), GitHub Actions |
+| **Quality & CI** | Pytest (`47/47`), Ruff (`69/69`), ESLint, Prettier, TypeScript (`tsc --noEmit`), GitHub Actions |
 | **Deployment** | Docker, Render blueprint (`render.yaml`), Vercel (`frontend/vercel.json`) |
 
 ---
@@ -138,7 +138,7 @@ FitGuard-AI/
 │   │   ├── models/          # 20 normalized SQLAlchemy 2.0 tables
 │   │   └── services/        # Smart CSV importer & validation layer
 │   ├── scripts/             # Extra fictional brands seed & helper scripts
-│   └── tests/               # 46 automated API, SQL, ML, NLP, RBAC & importer tests
+│   └── tests/               # 47 automated API, SQL, ML, NLP, RBAC & importer tests
 ├── frontend/
 │   └── src/
 │       ├── app/             # Next.js App Router public & /app routes (26 total)

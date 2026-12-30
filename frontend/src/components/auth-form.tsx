@@ -97,9 +97,20 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           />
         </label>
 
-        <label className="block space-y-1 text-xs font-medium text-[var(--text-secondary)]">
-          <span>Password</span>
+        <div className="block space-y-1 text-xs font-medium text-[var(--text-secondary)]">
+          <div className="flex items-center justify-between">
+            <label htmlFor="auth-password">Password</label>
+            {!isSignup && (
+              <Link
+                href="/forgot-password"
+                className="font-normal text-[var(--accent-primary)] hover:underline"
+              >
+                Forgot password?
+              </Link>
+            )}
+          </div>
           <input
+            id="auth-password"
             required
             type="password"
             minLength={isSignup ? 8 : 1}
@@ -108,7 +119,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             placeholder={isSignup ? "Minimum 8 characters" : "••••••••"}
             className="w-full rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3.5 py-2.5 text-sm text-[var(--text-primary)]"
           />
-        </label>
+        </div>
 
         {isSignup && (
           <div className="space-y-1 text-xs font-medium text-[var(--text-secondary)]">

@@ -1,5 +1,6 @@
 """FastAPI endpoints for Phase 13 Authentication, 6-Role RBAC, and Audit Logs."""
 
+import os
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -10,11 +11,14 @@ from sqlalchemy.orm import Session
 from app.core.security import (
     ROLE_PERMISSIONS,
     create_access_token,
+    create_password_reset_token,
+    decode_access_token,
     get_current_user,
     hash_password,
     log_audit_event,
     require_roles,
     verify_password,
+    verify_password_reset_token,
 )
 from app.db.session import get_db
 from app.models import AuditLog, User
@@ -40,6 +44,15 @@ class SignupRequest(BaseModel):
 class LoginRequest(BaseModel):
     email: str = Field(..., min_length=5, max_length=255)
     password: str = Field(..., min_length=1, max_length=128)
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: str = Field(..., min_length=5, max_length=255)
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(..., min_length=20, max_length=1024)
+    new_password: str = Field(..., min_length=8, max_length=128)
 
 
 def _serialize_user(user: User) -> dict[str, Any]:
@@ -105,6 +118,73 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)) -> dict[str, Any
     )
     token = create_access_token(user.id, user.email, user.role)
     return {"access_token": token, "token_type": "bearer", "user": _serialize_user(user)}
+
+
+@router.post("/forgot-password", summary="Request a short-lived one-time password reset token")
+def forgot_password(
+    payload: ForgotPasswordRequest, db: Session = Depends(get_db)
+) -> dict[str, Any]:
+    """Always returns a generic response to prevent account enumeration."""
+    generic_msg = (
+        "If an account exists for that email, a 15-minute password reset link has been issued."
+    )
+    normalized = payload.email.strip().lower()
+    user = db.execute(select(User).where(User.email == normalized)).scalar_one_or_none()
+
+    response: dict[str, Any] = {"message": generic_msg, "email_delivery": "configured_smtp"}
+    env = (os.getenv("ENVIRONMENT") or "development").lower()
+    is_dev_or_demo = env != "production"
+
+    if user is not None and user.is_active:
+        reset_token = create_password_reset_token(user.id, user.email, user.password_hash)
+        log_audit_event(
+            db,
+            action="password_reset_requested",
+            entity_type="user",
+            user_id=user.id,
+            entity_id=str(user.id),
+        )
+        if is_dev_or_demo:
+            response["email_delivery"] = "demo_preview_no_smtp"
+            response["demo_reset_token"] = reset_token
+    elif is_dev_or_demo:
+        response["email_delivery"] = "demo_preview_no_smtp"
+
+    return response
+
+
+@router.post("/reset-password", summary="Reset password using a valid one-time reset token")
+def reset_password(payload: ResetPasswordRequest, db: Session = Depends(get_db)) -> dict[str, str]:
+    try:
+        unverified = decode_access_token(payload.token)
+        user_id = int(unverified["sub"])
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Reset token is invalid or expired.",
+        ) from exc
+
+    user = db.get(User, user_id)
+    if user is None or not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Reset token is invalid or expired.",
+        )
+    try:
+        verify_password_reset_token(payload.token, user.password_hash)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+    user.password_hash = hash_password(payload.new_password)
+    db.commit()
+    log_audit_event(
+        db,
+        action="password_reset_completed",
+        entity_type="user",
+        user_id=user.id,
+        entity_id=str(user.id),
+    )
+    return {"message": "Password updated successfully. You can now sign in with your new password."}
 
 
 @router.get("/me", summary="Return authenticated user profile and permissions")

@@ -110,6 +110,52 @@ def decode_access_token(token: str) -> dict[str, Any]:
     return payload
 
 
+def _password_fingerprint(password_hash: str) -> str:
+    """Short HMAC hash fingerprint so reset tokens auto-invalidate after password change."""
+    return hmac.new(
+        _get_jwt_secret().encode("utf-8"),
+        password_hash.encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()[:16]
+
+
+def create_password_reset_token(
+    user_id: int,
+    email: str,
+    password_hash: str,
+    expires_minutes: int = 15,
+) -> str:
+    """Create a short-lived, single-use HS256 password reset token (no extra DB column needed)."""
+    now = int(time.time())
+    header = _b64url_encode(json.dumps({"alg": "HS256", "typ": "JWT"}).encode("utf-8"))
+    payload = _b64url_encode(
+        json.dumps(
+            {
+                "sub": str(user_id),
+                "email": email,
+                "typ": "pwd_reset",
+                "fp": _password_fingerprint(password_hash),
+                "iat": now,
+                "exp": now + expires_minutes * 60,
+            }
+        ).encode("utf-8")
+    )
+    signing_input = f"{header}.{payload}".encode("ascii")
+    sig = hmac.new(_get_jwt_secret().encode("utf-8"), signing_input, hashlib.sha256).digest()
+    return f"{header}.{payload}.{_b64url_encode(sig)}"
+
+
+def verify_password_reset_token(token: str, current_password_hash: str) -> dict[str, Any]:
+    """Validate signature, expiry, purpose claim, and single-use password hash fingerprint."""
+    payload = decode_access_token(token)
+    if payload.get("typ") != "pwd_reset":
+        raise ValueError("Invalid reset token purpose.")
+    expected_fp = _password_fingerprint(current_password_hash)
+    if not hmac.compare_digest(str(payload.get("fp", "")), expected_fp):
+        raise ValueError("Reset token has already been used or invalidated.")
+    return payload
+
+
 def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: Session = Depends(get_db),
