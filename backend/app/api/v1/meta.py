@@ -38,6 +38,6 @@ def get_app_meta() -> AppMetaResponse:
         market_currency=settings.market_currency,
         market_locale=settings.market_locale,
         demo_mode_enabled=settings.demo_mode_enabled,
-        current_phase=12,
+        current_phase=13,
         modules=MODULES,
     )
