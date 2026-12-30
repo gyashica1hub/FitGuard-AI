@@ -1,0 +1,35 @@
+{
+  "generated_at": "2026-12-30T10:30:35.757637+00:00",
+  "total_labeled_reviews": 28287,
+  "train_size": 21215,
+  "test_size": 7072,
+  "split_strategy": "chronological_75_25",
+  "sentiment_models": [
+    {
+      "model": "TF-IDF + Logistic Regression",
+      "accuracy": 0.8856,
+      "macro_f1": 0.6263
+    },
+    {
+      "model": "TF-IDF + Complement Naive Bayes",
+      "accuracy": 0.8471,
+      "macro_f1": 0.7691
+    }
+  ],
+  "aspect_models": [
+    {
+      "model": "TF-IDF + Logistic Regression",
+      "accuracy": 1.0,
+      "macro_f1": 1.0
+    },
+    {
+      "model": "TF-IDF + Complement Naive Bayes",
+      "accuracy": 1.0,
+      "macro_f1": 1.0
+    }
+  ],
+  "limitations": [
+    "Synthetic reviews are generated from structured templates, causing near-ceiling F1 compared with noisy real-world text.",
+    "Benchmark against the audited public Women's E-Commerce Clothing Reviews dataset (CC0) before deploying to production traffic."
+  ]
+}

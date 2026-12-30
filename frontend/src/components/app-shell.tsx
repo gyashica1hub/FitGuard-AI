@@ -67,10 +67,10 @@ const NAV_GROUPS = [
       },
       {
         label: "Customer Feedback",
-        href: "/features",
+        href: "/app/customer-feedback",
         icon: MessageSquareText,
         phase: 9,
-        ready: false,
+        ready: true,
       },
       { label: "AI Analyst Copilot", href: "/features", icon: Bot, phase: 12, ready: false },
     ],
