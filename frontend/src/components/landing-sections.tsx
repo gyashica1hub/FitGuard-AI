@@ -52,37 +52,37 @@ const WORKFLOW_STEPS = [
 const CAPABILITIES = [
   {
     title: "Root Cause Analysis Engine",
-    phase: "Phase 8 · Flagship",
+    phase: "Flagship",
     desc: "Kitagawa mix-vs-rate decomposition, minimum sample guardrails, statistical significance, and SKU drill-downs.",
     icon: Activity,
   },
   {
     title: "Intelligent Return Risk ML",
-    phase: "Phase 6",
+    phase: "ML + SHAP",
     desc: "Chronological holdout, zero target leakage, calibrated probabilities, cost-sensitive thresholds, and per-order SHAP drivers.",
     icon: ShieldAlert,
   },
   {
     title: "AI Size & Fit Recommendation",
-    phase: "Phase 7 · Flagship",
+    phase: "Flagship",
     desc: "Brand-specific size charts, fit ease rules (slim/regular/oversized), cold-start handling, and transparent fit reasoning.",
     icon: Ruler,
   },
   {
     title: "Customer Review Intelligence",
-    phase: "Phase 9",
+    phase: "Aspect NLP",
     desc: "Sentiment & 10-aspect complaint classification linking anonymized review evidence directly to return spikes.",
     icon: MessageSquareText,
   },
   {
     title: "Cost & What-If Simulator",
-    phase: "Phase 10",
+    phase: "Unit Economics",
     desc: "Zero double-counting unit economics separating actual vs. estimated costs with transparent ROI uncertainty bands.",
     icon: Calculator,
   },
   {
     title: "SQL-Validated AI Copilot",
-    phase: "Phase 12",
+    phase: "Read-Only AI",
     desc: "Read-only analytical query layer with AST SQL validation, typed tools, evidence citations, and zero invented metrics.",
     icon: Bot,
   },
@@ -198,7 +198,7 @@ export function LandingSections() {
             <div className="space-y-1.5">
               <div className="inline-flex items-center gap-2 font-mono text-xs text-[var(--accent-primary)]">
                 <Database className="h-4 w-4" />
-                Verified Phase 3 Database Footprint
+                Verified Database Footprint
               </div>
               <h2 className="font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
                 Transparent synthetic scale built for rigorous testing.

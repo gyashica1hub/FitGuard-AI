@@ -52,7 +52,7 @@ export default function CaseStudyPage() {
             Verified operational scenarios inside our dataset.
           </h1>
           <p className="text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-            Every figure below is computed directly from our Phase 3 seeded dataset (
+            Every figure below is computed directly from our seeded demo dataset (
             <span className="font-mono">60,000</span> orders ·{" "}
             <span className="font-mono">75,486</span> delivered items ·{" "}
             <span className="font-mono">data_source = &apos;synthetic&apos;</span>). Public

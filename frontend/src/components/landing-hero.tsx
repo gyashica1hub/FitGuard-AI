@@ -238,7 +238,7 @@ export function LandingHero() {
             ) : (
               <>
                 <span className="font-semibold text-[var(--accent-primary)]">
-                  Observed in Phase 3 dataset:
+                  Observed in demo dataset:
                 </span>{" "}
                 Slim-fit Kurtas &amp; Trousers (sizes M/L) shifted from{" "}
                 <span className="font-mono text-[var(--text-primary)]">30.06%</span> to{" "}

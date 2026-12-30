@@ -127,7 +127,7 @@ export function ActionTrackerClient() {
           <div className="flex flex-wrap gap-2">
             <Badge variant="sunset">
               <ClipboardCheck className="h-3.5 w-3.5" />
-              Phase 11 · Closed-Loop Ownership
+              Closed-Loop Issue Ownership
             </Badge>
             {avgDelta !== null && (
               <Badge variant={avgDelta <= 0 ? "emerald" : "rose"}>

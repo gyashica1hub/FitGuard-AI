@@ -252,7 +252,7 @@ export function ExecutiveDashboard() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="sunset">Phase 5 · SQL-Verified Live Analytics</Badge>
+            <Badge variant="sunset">SQL-Verified Live Analytics</Badge>
             <Badge variant="amber">Synthetic Demo Dataset</Badge>
           </div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
@@ -517,7 +517,7 @@ export function ExecutiveDashboard() {
                 {curr.high_risk_proxy_items.toLocaleString("en-IN")} items (
                 {curr.high_risk_proxy_pct}%)
               </strong>{" "}
-              — replaced by ML predictions in Phase 6.
+              — use Risk Prediction for calibrated ML + SHAP scoring.
             </span>
             <span className="font-mono">
               Actual-recorded cost basis: {curr.actual_cost_basis_pct}% · Salvaged:{" "}

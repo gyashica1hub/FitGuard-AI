@@ -85,7 +85,7 @@ export function CopilotClient() {
         <div className="flex flex-wrap gap-2">
           <Badge variant="sunset">
             <Bot className="h-3.5 w-3.5" />
-            Phase 12 · Grounded AI Analyst Copilot
+            Grounded AI Analyst Copilot
           </Badge>
           <Badge variant="emerald">
             <ShieldCheck className="h-3.5 w-3.5" />

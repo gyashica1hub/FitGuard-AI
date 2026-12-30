@@ -83,7 +83,7 @@ export function CostAnalyticsClient() {
         <div className="flex flex-wrap gap-2">
           <Badge variant="sunset">
             <Calculator className="h-3.5 w-3.5" />
-            Phase 10 · Zero Double-Counting Economics
+            Zero Double-Counting Economics
           </Badge>
           <Badge variant="amber">
             {data.cost_basis_split.actual_share_pct}% Actual Recorded ·{" "}

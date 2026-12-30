@@ -87,7 +87,7 @@ export function RootCauseClient() {
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="sunset">
               <SearchCheck className="h-3.5 w-3.5" />
-              Phase 8 · Flagship Analytics Engine
+              Flagship Root Cause Engine
             </Badge>
             <Badge variant="neutral">Wilson 95% CI · Two-Proportion z-test</Badge>
           </div>

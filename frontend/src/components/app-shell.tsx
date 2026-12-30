@@ -235,7 +235,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <Link
                     key={item.label}
                     href={item.href}
-                    title={collapsed ? `${item.label} (Phase ${item.phase})` : undefined}
+                    title={collapsed ? item.label : undefined}
                     className={cn(
                       "flex items-center gap-3 rounded-xl px-2.5 py-2 text-xs font-medium transition",
                       active
@@ -247,9 +247,6 @@ export function AppShell({ children }: { children: ReactNode }) {
                     {!collapsed && (
                       <>
                         <span className="flex-1 truncate">{item.label}</span>
-                        {!item.ready && (
-                          <span className="font-mono text-[10px] opacity-65">P{item.phase}</span>
-                        )}
                       </>
                     )}
                   </Link>

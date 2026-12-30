@@ -60,7 +60,7 @@ export function ScenarioSimulatorClient() {
         <div className="flex flex-wrap gap-2">
           <Badge variant="sunset">
             <FlaskConical className="h-3.5 w-3.5" />
-            Phase 10 · Transparent Decision Simulator
+            Transparent Decision Simulator
           </Badge>
           <Badge variant="amber">Not Guaranteed Real-World Outcomes</Badge>
         </div>

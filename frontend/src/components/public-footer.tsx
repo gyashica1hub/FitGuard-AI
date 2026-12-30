@@ -78,7 +78,7 @@ export function PublicFooter() {
 
       <div className="mx-auto mt-10 flex max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-6 text-[11px] text-[var(--text-secondary)]">
         <p>© 2026 FitGuard AI · Demonstration platform (no real retailer data).</p>
-        <p className="font-mono">Phase 4 · Obsidian &amp; Pink-Orange Sunset Design System</p>
+        <p className="font-mono">Obsidian &amp; Pink-Orange Sunset Design System</p>
       </div>
     </footer>
   );

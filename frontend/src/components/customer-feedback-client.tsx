@@ -82,7 +82,7 @@ export function CustomerFeedbackClient() {
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="sunset">
               <MessageSquareText className="h-3.5 w-3.5" />
-              Phase 9 · Review Intelligence (NLP)
+              Review Intelligence (NLP)
             </Badge>
             <Badge variant="amber">Synthetic Linked Reviews</Badge>
           </div>

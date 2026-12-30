@@ -9,66 +9,72 @@ const MODULES = [
   {
     num: "01",
     name: "Executive Intelligence Dashboard",
-    phase: 5,
+    tag: "Core BI",
     role: "Executives & Analysts",
-    status: "Next (Phase 5)",
+    status: "Live",
   },
   {
     num: "02",
     name: "Intelligent Return Risk Prediction",
-    phase: 6,
+    tag: "ML + SHAP",
     role: "Product & Ops",
-    status: "Planned",
+    status: "Live",
   },
   {
     num: "03",
     name: "AI Size & Fit Recommendation",
-    phase: 7,
+    tag: "Flagship",
     role: "Product & CX",
-    status: "Planned",
+    status: "Live · Flagship",
   },
   {
     num: "04",
     name: "Return Root Cause Analysis Engine",
-    phase: 8,
+    tag: "Flagship",
     role: "Analysts & Brands",
-    status: "Planned · Flagship",
+    status: "Live · Flagship",
   },
   {
     num: "05",
     name: "Customer Review Intelligence (NLP)",
-    phase: 9,
+    tag: "Aspect NLP",
     role: "CX & Brand Managers",
-    status: "Planned",
+    status: "Live",
   },
   {
     num: "06",
     name: "Return Cost & Financial Impact",
-    phase: 10,
+    tag: "Economics",
     role: "Finance & Leadership",
-    status: "Planned",
+    status: "Live",
   },
   {
     num: "07",
     name: "What-If Scenario Simulator",
-    phase: 10,
+    tag: "Strategy",
     role: "Strategy & PMs",
-    status: "Planned",
+    status: "Live",
   },
   {
     num: "08",
     name: "Anomaly Detection & Smart Alerts",
-    phase: 8,
+    tag: "Monitoring",
     role: "Supply Chain & Ops",
-    status: "Planned",
+    status: "Live",
   },
-  { num: "09", name: "Business Action Tracker", phase: 11, role: "All Teams", status: "Planned" },
+  {
+    num: "09",
+    name: "Business Action Tracker",
+    tag: "Workflow",
+    role: "All Teams",
+    status: "Live",
+  },
   {
     num: "10",
     name: "AI Business Analyst Copilot",
-    phase: 12,
+    tag: "SQL-Guarded AI",
     role: "All Roles (Read-Only)",
-    status: "Planned",
+    status: "Live",
   },
 ];
 
@@ -100,14 +106,14 @@ export default function FeaturesPage() {
             >
               <div className="space-y-1.5">
                 <p className="font-mono text-xs text-[var(--accent-primary)]">
-                  MODULE {m.num} · TARGET PHASE {m.phase}
+                  MODULE {m.num} · {m.tag.toUpperCase()}
                 </p>
                 <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
                   {m.name}
                 </h2>
                 <p className="text-xs text-[var(--text-secondary)]">Primary role: {m.role}</p>
               </div>
-              <Badge variant={m.phase === 5 ? "sunset" : "neutral"}>{m.status}</Badge>
+              <Badge variant={m.tag === "Flagship" ? "sunset" : "emerald"}>{m.status}</Badge>
             </div>
           ))}
         </div>
@@ -116,8 +122,8 @@ export default function FeaturesPage() {
           <div className="flex items-center gap-3">
             <CheckCircle2 className="h-5 w-5 text-semantic-emerald" />
             <p className="text-sm text-[var(--text-primary)]">
-              Phases 1–3 foundations are already complete (20 tables, 60k synthetic orders, SQL
-              views, 9/9 Pytest pass).
+              All 10 platform modules are live end-to-end across 20 normalized database tables, SQL
+              analytical views, calibrated ML, NLP, and RBAC security.
             </p>
           </div>
           <ButtonLink href="/app" variant="primary" size="md">

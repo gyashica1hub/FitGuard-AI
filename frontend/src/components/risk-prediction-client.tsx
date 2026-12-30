@@ -133,7 +133,7 @@ export function RiskPredictionClient() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="sunset">Phase 6 · Pre-Purchase ML + SHAP</Badge>
+            <Badge variant="sunset">Pre-Purchase ML + SHAP</Badge>
             <Badge variant="neutral">Zero Target Leakage</Badge>
           </div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">

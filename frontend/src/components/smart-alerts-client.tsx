@@ -75,7 +75,7 @@ export function SmartAlertsClient() {
         <div className="space-y-1.5">
           <Badge variant="sunset">
             <Bell className="h-3.5 w-3.5" />
-            Phase 8 · Automated Anomaly Monitoring
+            Automated Anomaly Monitoring
           </Badge>
           <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
             Smart <span className="text-sunset-gradient">Alert Centre</span>

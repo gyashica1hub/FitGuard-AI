@@ -102,7 +102,7 @@ export function FitRecommendationClient() {
     <div className="space-y-6">
       <div className="space-y-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="sunset">Phase 7 · Flagship Size &amp; Fit Engine</Badge>
+          <Badge variant="sunset">Flagship Size &amp; Fit Engine</Badge>
           <Badge variant="neutral">Rule Baseline + Empirical Fit Skew</Badge>
         </div>
         <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">

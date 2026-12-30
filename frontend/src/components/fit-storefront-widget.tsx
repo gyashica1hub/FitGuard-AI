@@ -189,7 +189,7 @@ export function FitStorefrontWidget({ product, result }: FitStorefrontWidgetProp
                 )}
               </button>
             </div>
-            <pre className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)] bg-[#100B0D] p-4 font-mono text-[11px] leading-relaxed text-[#FDA4AF]">
+            <pre className="whitespace-pre-wrap break-all rounded-2xl border border-[var(--border-subtle)] bg-[#100B0D] p-4 font-mono text-[10.5px] leading-relaxed text-[#FDA4AF]">
               <code>{embedSnippet}</code>
             </pre>
             <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">

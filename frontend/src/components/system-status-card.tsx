@@ -106,7 +106,7 @@ export function SystemStatusCard() {
               <div className="mt-2 space-y-1">
                 <div className="flex items-center gap-2 text-sm font-medium text-semantic-amber">
                   <AlertTriangle className="h-4 w-4 shrink-0" />
-                  <span>Not connected yet (expected until Phase 3 DB setup)</span>
+                  <span>Database unavailable (check DATABASE_URL configuration)</span>
                 </div>
                 {state.health.database.detail && (
                   <p className="font-mono text-xs text-[var(--text-secondary)]">
@@ -128,10 +128,10 @@ export function SystemStatusCard() {
         <section className="glass-panel rounded-2xl p-6">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
             <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
-              Module Roadmap Status (from API `/meta`)
+              Platform Modules Status (Live from API `/meta`)
             </h2>
             <span className="rounded-full bg-[var(--accent-soft)] px-3 py-1 font-mono text-xs font-medium text-[var(--accent-primary)]">
-              Market: {state.meta.market_currency} · Phase {state.meta.current_phase} / 16
+              Market: {state.meta.market_currency} · v{state.meta.version}
             </span>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -142,9 +142,7 @@ export function SystemStatusCard() {
               >
                 <div>
                   <p className="text-sm font-medium text-[var(--text-primary)]">{mod.name}</p>
-                  <p className="font-mono text-xs text-[var(--text-secondary)]">
-                    Target Phase {mod.phase}
-                  </p>
+                  <p className="font-mono text-xs text-[var(--text-secondary)]">Core Module</p>
                 </div>
                 <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-2.5 py-0.5 text-[11px] font-medium capitalize text-[var(--text-secondary)]">
                   {mod.status.replace("_", " ")}
