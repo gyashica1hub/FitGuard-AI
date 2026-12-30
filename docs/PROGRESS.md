@@ -1,7 +1,7 @@
 # FitGuard AI — Development Progress Tracker
 
 > **Tagline:** Predict Returns. Understand Customers. Prevent Losses.  
-> **Current Phase:** Phase 15 — Configs Ready (Pending user Render/Vercel deploy; ready for Phase 16 Docs & Case Study)
+> **Current Phase:** **ALL 16 PHASES COMPLETE** 🎉 (Ready for optional live Render + Vercel deploy!)
 
 ## Key Architectural Decisions (Locked in Phase 1)
 - **Architecture:** Modular monolith backend (FastAPI) + Next.js App Router frontend + PostgreSQL + offline reproducible ML/NLP pipelines.
@@ -31,4 +31,4 @@
 | 13 | Auth, RBAC, Security & Privacy | Done | PBKDF2 hashing, HS256 JWT, 6-role RBAC (`401`/`403`), security headers, rate limiter, audit logs, live `/login` & `/signup` |
 | 14 | Integration, QA, Accessibility & Perf | Done | 8-step guided recruiter demo (`/app/demo`), `/app/reports`, `/app/settings`, zero dead sidebar links, 25/25 routes verified |
 | 15 | Deployment (Vercel Hybrid) | Ready | `render.yaml`, `backend/start.sh`, root-context `Dockerfile`, `frontend/vercel.json`, `docs/DEPLOYMENT.md` prepared (no paid services provisioned) |
-| 16 | Docs, Case Study & Interview Pack | Pending | Awaiting user approval (will write root `README.md` here!) |
+| 16 | Docs, Case Study & Interview Pack | Done | Root `README.md`, `MODEL_CARD.md`, `INTERVIEW_GUIDE.md`, `.gitattributes`, resume bullets pushed |
