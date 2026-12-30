@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+
+import { FitGuardPreloader } from "@/components/fitguard-preloader";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -26,6 +28,9 @@ export const metadata: Metadata = {
     "AI-powered e-commerce return prevention and customer experience intelligence platform.",
 };
 
+// Runs synchronously before first paint so light/dark mode never flashes on reload.
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('fitguard-theme');if(t==='light'){document.documentElement.classList.remove('dark');}else{document.documentElement.classList.add('dark');}}catch(e){document.documentElement.classList.add('dark');}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -34,10 +39,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${plusJakarta.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`${plusJakarta.variable} ${inter.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
-      <body className="min-h-screen font-sans antialiased">{children}</body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-screen font-sans antialiased">
+        <FitGuardPreloader />
+        {children}
+      </body>
     </html>
   );
 }
