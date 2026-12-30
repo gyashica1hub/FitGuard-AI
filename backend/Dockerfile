@@ -11,6 +11,7 @@ COPY backend/pyproject.toml /app/backend/pyproject.toml
 COPY backend/app /app/backend/app
 COPY backend/alembic.ini /app/backend/alembic.ini
 COPY backend/alembic /app/backend/alembic
+COPY backend/scripts /app/backend/scripts
 COPY backend/start.sh /app/backend/start.sh
 COPY scripts /app/scripts
 COPY database /app/database

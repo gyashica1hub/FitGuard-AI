@@ -132,7 +132,7 @@ def forgot_password(
     user = db.execute(select(User).where(User.email == normalized)).scalar_one_or_none()
 
     response: dict[str, Any] = {"message": generic_msg, "email_delivery": "configured_smtp"}
-    env = (os.getenv("ENVIRONMENT") or "development").lower()
+    env = (os.getenv("APP_ENV") or os.getenv("ENVIRONMENT") or "development").lower()
     is_dev_or_demo = env != "production"
 
     if user is not None and user.is_active:

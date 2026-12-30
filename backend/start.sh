@@ -9,6 +9,9 @@ alembic upgrade head
 echo "[FitGuard AI] Ensuring deterministic synthetic dataset is seeded..."
 python /app/scripts/generate_and_seed.py --no-csv
 
+echo "[FitGuard AI] Ensuring expanded 12-brand catalog is seeded..."
+python /app/backend/scripts/seed_extra_brands.py
+
 echo "[FitGuard AI] Applying analytical SQL views..."
 python /app/scripts/apply_views.py
 
