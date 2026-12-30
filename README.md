@@ -8,27 +8,54 @@ Instead of stopping at passive charts, FitGuard AI executes a **closed-loop deci
 
 **What is happening? → Why is it happening? → What is likely next? → What should we do? → Did it work?**
 
-> **Data Transparency Note:** All metrics, SKUs, and brands (`UrbanSutra`, `Kaya Thread`, `Deccan Drape`, `Mitti & Co.`, etc.) come from a **seed-reproducible 60,000-order synthetic demonstration dataset** (`data_source = 'synthetic'`, `seed = 42`), never real company data. Audited public reference datasets are documented separately in [docs/DATASET_INVENTORY.md](docs/DATASET_INVENTORY.md).
+> **Data Transparency Note:** Demo metrics and fictional brands (`UrbanSutra`, `Kaya Thread`, `Deccan Drape`, `Mitti & Co.`, `Aarohi Ethnic`, `StridePulse`, etc.) come from a **seed-reproducible synthetic demonstration dataset** (`data_source = 'synthetic'`, `61,800` orders across `12` fictional brands), never real company data. Custom retailer CSV uploads are isolated cleanly via `data_source = 'user_upload'`. Audited public reference datasets are documented separately in [docs/DATASET_INVENTORY.md](docs/DATASET_INVENTORY.md).
 
 ---
 
-## Core Modules (10 / 10 Built & Integrated)
+## Product Screenshots
+
+### Landing Hero — Interactive 3D Glass Parcel & Aurora Stage
+![FitGuard AI Landing Hero](docs/screenshots/01-landing-hero.png)
+
+### Executive Intelligence Dashboard (SQL-Verified KPIs, 11 Filters & Channel Breakdown)
+![Executive Intelligence Dashboard](docs/screenshots/02-executive-dashboard.png)
+
+### AI Size & Fit Recommendation — 3D Fit Envelope & Embeddable Storefront Widget
+![AI Size & Fit Recommendation](docs/screenshots/03-fit-recommendation.png)
+
+### Root Cause Analysis Engine — Wilson 95% CIs, Pareto Loss & Evidence Drill-Down
+![Root Cause Analysis Engine](docs/screenshots/04-root-cause-analysis.png)
+
+### Grounded AI Business Analyst Copilot (Read-Only SQL Guard & Deterministic Tools)
+![AI Business Analyst Copilot](docs/screenshots/05-ai-copilot.png)
+
+### Custom Brand & Smart CSV Importer (Column Mapper, 1-Click Sample & Export Channels)
+![Custom Brand & CSV Importer](docs/screenshots/06-data-import.png)
+
+### Zero-Flash 3D Logo Analysis Preloader (Light & Dark Mode Aware)
+![FitGuard AI 3D Preloader](docs/screenshots/00-preloader-3d.png)
+
+---
+
+## Core Modules (All Built & Integrated)
 
 | # | Module | Route | Highlights |
 | :---: | :--- | :--- | :--- |
-| 1 | **Executive Intelligence Dashboard** | `/app` | SQL-reconciled KPIs, PoP deltas, 10 filters, Recharts trends & risky SKUs |
+| 1 | **Executive Intelligence Dashboard** | `/app` | SQL-reconciled KPIs, PoP deltas, **11 filters (incl. Channel)**, Recharts trends & risky SKUs |
 | 2 | **Return Risk Prediction & XAI** | `/app/risk-prediction` & `/app/model-performance` | Chronological holdout, zero leakage, Platt calibration, SHAP explanations |
-| 3 | **AI Size & Fit Recommendation** | `/app/fit-recommendation` | Brand size charts, empirical feedback skew, cold-start fallback, **3D Fit Envelope** |
+| 3 | **AI Size & Fit Recommendation** | `/app/fit-recommendation` | Brand size charts, empirical feedback skew, cold-start fallback, **3D Fit Envelope + Storefront Widget** |
 | 4 | **Root Cause Analysis Engine** *(Flagship)* | `/app/root-cause-analysis` | Wilson 95% CIs, z-tests, Pareto excess loss, **Kitagawa mix-vs-rate decomposition** |
 | 5 | **Customer Review Intelligence (NLP)** | `/app/customer-feedback` | 10-aspect breakdown, TF-IDF keywords, Q4 spike detector, live text classifier |
-| 6 | **Return Cost Analytics** | `/app/cost-analytics` | Zero double-counting unit economics, `actual` vs. `estimated`, editable DB assumptions |
+| 6 | **Return Cost Analytics** | `/app/cost-analytics` | Zero double-counting unit economics, `actual` vs. `estimated`, editable RBAC-guarded assumptions |
 | 7 | **What-If Scenario Simulator** | `/app/scenario-simulator` | 6 levers, Conservative / Expected / Optimistic ROI bands |
-| 8 | **Anomaly Detection & Smart Alerts** | `/app/alerts` | Rolling Z-Score vs. IQR vs. Isolation Forest benchmark, persisted alert lifecycle |
-| 9 | **Business Action Tracker** | `/app/action-tracker` | 6-status ownership workflow with pre- vs. post-intervention `pp` deltas |
+| 8 | **Anomaly Detection & Smart Alerts** | `/app/alerts` | Rolling Z-Score vs. IQR vs. Isolation Forest benchmark, RBAC-guarded alert lifecycle |
+| 9 | **Business Action Tracker** | `/app/action-tracker` | 6-status ownership workflow with pre- vs. post-intervention `pp` deltas & audit logs |
 | 10 | **AI Business Analyst Copilot** | `/app/copilot` | Hardened read-only SQL guard, 7 DB-backed tools, SQL Safety Sandbox, optional Groq LLM |
-| — | **Guided Recruiter Demo (3 min)** | `/app/demo` | Unauthenticated 8-step end-to-end interactive story chaining live APIs |
+| 11 | **Custom Brand & Smart CSV Importer** | `/app/data-import` | Smart column mapper, 1-click sample loader, marketplace export tagging (`user_upload`) |
+| 12 | **Reports & Boardroom Brief** | `/app/reports` | One-click CSV exports (Brand, Risky SKU, Channel) & printable PDF executive brief |
+| — | **Guided Recruiter Demo (3 min)** | `/app/demo` | Unauthenticated **read-only** 8-step interactive story chaining live APIs |
 
-Additional routes: `/` (3D Glass Parcel hero + Pink-Orange sunset aurora beams), `/features`, `/how-it-works`, `/case-study`, `/about`, `/login`, `/signup`, `/system`, `/app/reports`, `/app/settings`.
+Additional routes: `/` (3D Glass Parcel hero + zero-flash theme init + 3D analysis preloader), `/features`, `/how-it-works`, `/case-study`, `/about`, `/login`, `/signup`, `/system`, `/app/settings`.
 
 ---
 
@@ -36,7 +63,7 @@ Additional routes: `/` (3D Glass Parcel hero + Pink-Orange sunset aurora beams),
 
 ```mermaid
 flowchart LR
-    U["Users & Recruiters"] --> NEXT["Next.js 15 + TypeScript<br/>(Vercel · 25 Routes · R3F 3D)"]
+    U["Users & Recruiters"] --> NEXT["Next.js 15 + TypeScript<br/>(Vercel · 26 Routes · R3F 3D)"]
     NEXT -->|HTTPS + REST| API["FastAPI Modular Monolith<br/>(Render Docker · PBKDF2/JWT RBAC)"]
     API --> ANA["Analytics Engine<br/>(Dashboard, RCA, Kitagawa, Costs, Simulator)"]
     API --> ML["ML & Fit Engine<br/>(Random Forest, Platt, SHAP, Fit Rules, NLP)"]
@@ -73,8 +100,8 @@ flowchart LR
 - **Frontend:** Next.js 15 (App Router), React 19, TypeScript (strict), Tailwind CSS, Framer Motion, Three.js / React Three Fiber v9, Recharts, Zod, Lucide Icons
 - **Backend:** Python 3.11, FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic, `psycopg` 3
 - **ML / Stats / NLP:** Pandas, NumPy, SciPy, Scikit-learn, XGBoost, SHAP, Isolation Forest, TF-IDF
-- **Security:** PBKDF2-HMAC-SHA256 (`210k` iter), HS256 JWT, 6-role RBAC, immutable `audit_logs`, rate limiter, security headers, read-only SQL allowlist validator
-- **Quality & CI:** Pytest (**41/41 passing**), Ruff (**65/65 clean**), ESLint, Prettier, TypeScript, GitHub Actions
+- **Security:** PBKDF2-HMAC-SHA256 (`210k` iter), HS256 JWT, 6-role RBAC (read-only Demo Mode, auth-enforced writes), immutable `audit_logs`, rate limiter, security headers, read-only SQL allowlist validator
+- **Quality & CI:** Pytest (**46/46 passing**), Ruff (**69/69 clean**), ESLint, Prettier, TypeScript, GitHub Actions
 
 ---
 
