@@ -72,7 +72,7 @@ const NAV_GROUPS = [
         phase: 9,
         ready: true,
       },
-      { label: "AI Analyst Copilot", href: "/features", icon: Bot, phase: 12, ready: false },
+      { label: "AI Analyst Copilot", href: "/app/copilot", icon: Bot, phase: 12, ready: true },
     ],
   },
   {

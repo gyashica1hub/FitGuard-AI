@@ -23,7 +23,7 @@ MODULES: list[ModuleReadiness] = [
     ),
     ModuleReadiness(id="simulator", name="What-If Scenario Simulator", phase=10, status="ready"),
     ModuleReadiness(id="actions", name="Business Action Tracker", phase=11, status="ready"),
-    ModuleReadiness(id="copilot", name="AI Business Analyst Copilot", phase=12, status="planned"),
+    ModuleReadiness(id="copilot", name="AI Business Analyst Copilot", phase=12, status="ready"),
 ]
 
 
@@ -38,6 +38,6 @@ def get_app_meta() -> AppMetaResponse:
         market_currency=settings.market_currency,
         market_locale=settings.market_locale,
         demo_mode_enabled=settings.demo_mode_enabled,
-        current_phase=11,
+        current_phase=12,
         modules=MODULES,
     )
