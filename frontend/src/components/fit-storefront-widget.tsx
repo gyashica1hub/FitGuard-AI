@@ -199,7 +199,8 @@ export function FitStorefrontWidget({ product, result }: FitStorefrontWidgetProp
             </p>
           </div>
           <p className="font-mono text-[10px] text-[var(--text-secondary)]">
-            Zero-blue adaptive theming · Note: CDN snippet shown is a conceptual integration spec.
+            Adaptive light &amp; dark theming · Note: CDN snippet shown is a conceptual integration
+            spec.
           </p>
         </div>
       </div>

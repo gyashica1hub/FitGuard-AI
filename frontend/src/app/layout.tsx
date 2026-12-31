@@ -25,7 +25,29 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "FitGuard AI — Predict Returns. Understand Customers. Prevent Losses.",
   description:
-    "AI-powered e-commerce return prevention and customer experience intelligence platform.",
+    "AI-powered fashion e-commerce return prevention and customer experience intelligence platform.",
+  openGraph: {
+    title: "FitGuard AI — Return Prevention Intelligence",
+    description:
+      "Predict avoidable returns, diagnose root causes, recommend better clothing sizes, and quantify ROI in one closed-loop SaaS platform.",
+    type: "website",
+    siteName: "FitGuard AI",
+    images: [
+      {
+        url: "/og-preview.png",
+        width: 1440,
+        height: 900,
+        alt: "FitGuard AI — AI-Powered Return Prevention Platform",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "FitGuard AI — Predict Returns. Understand Customers. Prevent Losses.",
+    description:
+      "AI-powered fashion e-commerce return prevention and customer experience intelligence platform.",
+    images: ["/og-preview.png"],
+  },
 };
 
 // Runs synchronously before first paint so light/dark mode never flashes on reload.

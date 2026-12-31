@@ -62,10 +62,10 @@ export default function SettingsPage() {
       <section className="glass-panel flex flex-wrap items-center justify-between gap-4 rounded-3xl p-6">
         <div className="space-y-1">
           <h2 className="font-display text-base font-semibold text-[var(--text-primary)]">
-            Appearance &amp; API Target
+            Appearance
           </h2>
-          <p className="font-mono text-xs text-[var(--text-secondary)]">
-            Palette: Obsidian &amp; Pink-Orange Sunset (Zero Blue) · API: {getApiBaseUrl()}
+          <p className="text-xs text-[var(--text-secondary)]">
+            Switch between Light and Dark mode for your workspace.
           </p>
         </div>
         <ThemeToggle />
