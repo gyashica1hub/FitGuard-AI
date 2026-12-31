@@ -287,31 +287,39 @@ def export_csv(filename: str, rows: list[dict], fieldnames: list[str]) -> None:
         writer.writerows(rows)
 
 
+TABLES_IN_ORDER = [
+    "audit_logs",
+    "business_interventions",
+    "business_alerts",
+    "predictions",
+    "reviews",
+    "returns",
+    "shipments",
+    "order_items",
+    "orders",
+    "customer_measurements",
+    "customers",
+    "size_charts",
+    "product_variants",
+    "products",
+    "return_reasons",
+    "warehouses",
+    "categories",
+    "brands",
+    "cost_assumptions",
+    "users",
+]
+
+
 def reset_tables(session) -> None:
-    tables_in_order = [
-        "audit_logs",
-        "business_interventions",
-        "business_alerts",
-        "predictions",
-        "reviews",
-        "returns",
-        "shipments",
-        "order_items",
-        "orders",
-        "customer_measurements",
-        "customers",
-        "size_charts",
-        "product_variants",
-        "products",
-        "return_reasons",
-        "warehouses",
-        "categories",
-        "brands",
-        "cost_assumptions",
-        "users",
-    ]
-    for tbl in tables_in_order:
-        session.execute(text(f"DELETE FROM {tbl}"))
+    if session.bind is not None and session.bind.dialect.name == "postgresql":
+        # RESTART IDENTITY guarantees SERIAL sequences start at 1 (PostgreSQL
+        # sequences do not roll back after a failed/aborted earlier transaction).
+        joined = ", ".join(TABLES_IN_ORDER)
+        session.execute(text(f"TRUNCATE TABLE {joined} RESTART IDENTITY CASCADE"))
+    else:
+        for tbl in TABLES_IN_ORDER:
+            session.execute(text(f"DELETE FROM {tbl}"))
     session.commit()
 
 
@@ -326,6 +334,10 @@ def generate_and_seed(reset: bool = False, export_csvs: bool = True) -> None:
             return
         if reset:
             print("Clearing existing rows (--reset)...")
+            reset_tables(session)
+        elif session.bind is not None and session.bind.dialect.name == "postgresql":
+            # Ensure SERIAL sequences start at 1 even if an earlier seed rolled back.
+            print("Resetting empty PostgreSQL tables and sequences before fresh seed...")
             reset_tables(session)
 
         # 1. Users (6 RBAC roles, passwordless until Phase 13 auth)
