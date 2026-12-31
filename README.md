@@ -6,20 +6,24 @@
 
 An enterprise-oriented, full-stack return prevention and customer experience intelligence platform built for fashion e-commerce teams.
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-fitguardai.vercel.app-F43F8C?style=flat-square&logo=vercel&logoColor=white)](https://fitguardai.vercel.app)
 [![CI](https://github.com/gyashica1hub/FitGuard-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/gyashica1hub/FitGuard-AI/actions)
 ![Next.js 15](https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=next.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-Python_3.11-009688?style=flat-square&logo=fastapi&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-1A1012?style=flat-square&logo=postgresql&logoColor=white)
 ![Tests](https://img.shields.io/badge/Pytest-47_passing-10B981?style=flat-square)
-![License](https://img.shields.io/badge/License-MIT-F43F8C?style=flat-square)
+![License](https://img.shields.io/badge/License-MIT-EA580C?style=flat-square)
 
-[Product Preview](#product-preview) · [Capabilities](#platform-capabilities) · [Architecture](#system-architecture) · [Results](#measured-results) · [Quick Start](#quick-start) · [Documentation](#documentation)
+**[Live Demo](https://fitguardai.vercel.app)** · [Product Preview](#product-preview) · [Capabilities](#platform-capabilities) · [Architecture](#system-architecture) · [Results](#measured-results) · [Quick Start](#quick-start) · [Documentation](#documentation)
 
 </div>
 
 ---
 
 ## Overview
+
+> **Live Deployment:** Explore the interactive app at **[fitguardai.vercel.app](https://fitguardai.vercel.app)** (Frontend on Vercel · FastAPI + ML API on Render · Persistent PostgreSQL on Neon). *(First request after 15 minutes of inactivity may take ~30–50s while the free-tier API wakes up.)*
 
 High apparel return rates erode margin across forward shipping, reverse logistics, inspection, and inventory depreciation. **FitGuard AI** is a B2B decision-support platform designed for fashion marketplaces, D2C brands, and multi-brand retailers to close the loop from detection to action:
 

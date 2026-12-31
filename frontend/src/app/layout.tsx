@@ -23,6 +23,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://fitguardai.vercel.app"),
   title: "FitGuard AI — Predict Returns. Understand Customers. Prevent Losses.",
   description:
     "AI-powered fashion e-commerce return prevention and customer experience intelligence platform.",
