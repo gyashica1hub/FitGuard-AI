@@ -26,9 +26,10 @@ if is_sqlite:
     if raw_path and raw_path != ":memory:":
         Path(raw_path).parent.mkdir(parents=True, exist_ok=True)
 else:
-    # Keep health checks snappy if PostgreSQL is unreachable locally
-    # (Windows attempts both IPv6 ::1 and IPv4 127.0.0.1).
-    connect_args["connect_timeout"] = 1
+    # Keep localhost health checks snappy; allow cold-start time for managed cloud PostgreSQL
+    # (e.g., Neon serverless over TLS).
+    is_local_pg = any(h in settings.database_url for h in ("localhost", "127.0.0.1", "::1"))
+    connect_args["connect_timeout"] = 1 if is_local_pg else 10
 
 engine = create_engine(
     settings.database_url,
