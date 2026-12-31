@@ -121,6 +121,9 @@ def _resolve_date_bounds(conn: Connection, filters: DashboardFilters) -> tuple[d
         .mappings()
         .one()
     )
+    if row["max_d"] is None or row["min_d"] is None:
+        today = date.today()
+        return filters.start_date or today, filters.end_date or today
     max_d = date.fromisoformat(str(row["max_d"]))
     min_d = date.fromisoformat(str(row["min_d"]))
 

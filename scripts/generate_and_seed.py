@@ -311,6 +311,36 @@ TABLES_IN_ORDER = [
 ]
 
 
+def _bulk_insert_rows(session, table_name: str, model, rows: list[dict], chunk_size: int = 5000) -> None:
+    """Fast bulk loader: psycopg3 COPY FROM STDIN on PostgreSQL, chunked INSERT on SQLite."""
+    if not rows:
+        return
+    if session.bind is not None and session.bind.dialect.name == "postgresql":
+        cols = list(rows[0].keys())
+        col_list = ", ".join(cols)
+        driver_conn = session.connection().connection.driver_connection
+        with driver_conn.cursor() as cur:
+            with cur.copy(f"COPY {table_name} ({col_list}) FROM STDIN") as copy:
+                for row in rows:
+                    copy.write_row(tuple(row.get(c) for c in cols))
+        return
+    for i in range(0, len(rows), chunk_size):
+        session.execute(insert(model), rows[i : i + chunk_size])
+
+
+def _sync_pg_sequences(session, tables: list[str]) -> None:
+    """Advance PostgreSQL SERIAL sequences past MAX(id) after explicit-ID bulk loads."""
+    if session.bind is None or session.bind.dialect.name != "postgresql":
+        return
+    for tbl in tables:
+        session.execute(
+            text(
+                f"SELECT setval(pg_get_serial_sequence('{tbl}', 'id'), "
+                f"COALESCE((SELECT MAX(id) FROM {tbl}), 1), true)"
+            )
+        )
+
+
 def reset_tables(session) -> None:
     if session.bind is not None and session.bind.dialect.name == "postgresql":
         # RESTART IDENTITY guarantees SERIAL sequences start at 1 (PostgreSQL
@@ -534,7 +564,7 @@ def generate_and_seed(reset: bool = False, export_csvs: bool = True) -> None:
             )
             cust_meta.append((i, region, seg, signup_date, usual_size, propensity))
 
-        session.execute(insert(Customer), customer_rows)
+        _bulk_insert_rows(session, "customers", Customer, customer_rows)
         session.flush()
 
         meas_rows = []
@@ -557,7 +587,7 @@ def generate_and_seed(reset: bool = False, export_csvs: bool = True) -> None:
                         "updated_at": sdate,
                     }
                 )
-        session.execute(insert(CustomerMeasurement), meas_rows)
+        _bulk_insert_rows(session, "customer_measurements", CustomerMeasurement, meas_rows)
         session.flush()
 
         # Pre-calculate seasonal daily order weights (Jun EOSS + Oct–Nov Festive peaks)
@@ -973,8 +1003,7 @@ def generate_and_seed(reset: bool = False, export_csvs: bool = True) -> None:
                         }
                     )
 
-        # Bulk insert in chunks for fast SQLite & PostgreSQL performance
-        chunk_size = 5000
+        # Bulk insert (PostgreSQL COPY FROM STDIN = ~100x faster over cloud TLS)
         for label, model, rows in [
             ("orders", Order, orders_batch),
             ("order_items", OrderItem, items_batch),
@@ -982,11 +1011,13 @@ def generate_and_seed(reset: bool = False, export_csvs: bool = True) -> None:
             ("returns", ReturnRecord, returns_batch),
             ("reviews", Review, reviews_batch),
         ]:
-            print(f"Inserting {len(rows):,} rows into {label}...")
-            for i in range(0, len(rows), chunk_size):
-                session.execute(insert(model), rows[i : i + chunk_size])
+            t_step = time.perf_counter()
+            print(f"Inserting {len(rows):,} rows into {label}...", flush=True)
+            _bulk_insert_rows(session, label, model, rows)
             session.flush()
+            print(f"  -> {label} done in {time.perf_counter() - t_step:.1f}s", flush=True)
 
+        _sync_pg_sequences(session, ["customers", "orders", "order_items"])
         session.commit()
 
         if export_csvs:
