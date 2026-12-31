@@ -89,20 +89,20 @@ export function RootCauseClient() {
               <SearchCheck className="h-3.5 w-3.5" />
               Flagship Root Cause Engine
             </Badge>
-            <Badge variant="neutral">Wilson 95% CI · Two-Proportion z-test</Badge>
+            <Badge variant="neutral">Verified Spike Ranking</Badge>
           </div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
             Return <span className="text-sunset-gradient">Root Cause Analysis</span>
           </h1>
-          <p className="text-xs text-[var(--text-secondary)]">
-            Automatically isolates statistically significant return spikes, quantifies excess
-            returns, and separates <strong>order-mix shifts</strong> from real rate changes.
+          <p className="max-w-2xl text-xs text-[var(--text-secondary)]">
+            Find which products, brands, sizes, or warehouses caused returns to jump — and click any
+            row to see the real customer complaints behind it.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           <CustomSelect
-            ariaLabel="RCA dimension"
+            ariaLabel="Group results by"
             value={dimension}
             onChange={setDimension}
             className="min-w-[180px]"
@@ -110,16 +110,16 @@ export function RootCauseClient() {
             options={DIMENSIONS.map((d) => ({ value: d.value, label: `Group by: ${d.label}` }))}
           />
           <CustomSelect
-            ariaLabel="Minimum sample size"
+            ariaLabel="Minimum orders"
             value={String(minSample)}
             onChange={(val) => setMinSample(Number(val))}
-            className="min-w-[130px]"
-            triggerClassName="bg-[var(--surface-card)] font-mono"
+            className="min-w-[140px]"
+            triggerClassName="bg-[var(--surface-card)]"
             options={[
-              { value: "20", label: "Min n ≥ 20" },
-              { value: "30", label: "Min n ≥ 30" },
-              { value: "75", label: "Min n ≥ 75" },
-              { value: "150", label: "Min n ≥ 150" },
+              { value: "20", label: "Min 20 orders" },
+              { value: "30", label: "Min 30 orders" },
+              { value: "75", label: "Min 75 orders" },
+              { value: "150", label: "Min 150 orders" },
             ]}
           />
         </div>
@@ -135,7 +135,7 @@ export function RootCauseClient() {
       {rca && (
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="glass-panel rounded-2xl p-4">
-            <p className="text-[11px] text-[var(--text-secondary)]">Baseline Rate</p>
+            <p className="text-[11px] text-[var(--text-secondary)]">Before (Normal Period)</p>
             <p className="mt-1 font-mono text-2xl font-bold text-[var(--text-primary)]">
               {rca.overall.baseline_rate_pct}%
             </p>
@@ -144,7 +144,7 @@ export function RootCauseClient() {
             </p>
           </div>
           <div className="glass-panel rounded-2xl p-4">
-            <p className="text-[11px] text-[var(--text-secondary)]">Current Rate</p>
+            <p className="text-[11px] text-[var(--text-secondary)]">Now (Recent Period)</p>
             <p className="mt-1 font-mono text-2xl font-bold text-semantic-rose">
               {rca.overall.current_rate_pct}%
             </p>
@@ -153,22 +153,22 @@ export function RootCauseClient() {
             </p>
           </div>
           <div className="glass-panel rounded-2xl p-4">
-            <p className="text-[11px] text-[var(--text-secondary)]">Excess Returns</p>
+            <p className="text-[11px] text-[var(--text-secondary)]">Extra Returns</p>
             <p className="text-sunset-gradient mt-1 font-mono text-2xl font-bold">
-              +{rca.overall.excess_returns.toLocaleString("en-IN")}
+              +{Math.round(rca.overall.excess_returns).toLocaleString("en-IN")}
             </p>
-            <p className="font-mono text-[10px] text-[var(--text-secondary)]">
-              Δ {rca.overall.delta_pp >= 0 ? "+" : ""}
-              {rca.overall.delta_pp} pp (z = {rca.overall.z_score})
+            <p className="text-[10px] text-[var(--text-secondary)]">
+              {rca.overall.delta_pp >= 0 ? "+" : ""}
+              {rca.overall.delta_pp} pts higher than before
             </p>
           </div>
           <div className="glass-panel rounded-2xl p-4">
-            <p className="text-[11px] text-[var(--text-secondary)]">Noise Filtered</p>
+            <p className="text-[11px] text-[var(--text-secondary)]">Small Samples Hidden</p>
             <p className="mt-1 font-mono text-2xl font-bold text-semantic-emerald">
               {rca.skipped_low_volume_segments}
             </p>
             <p className="text-[10px] text-[var(--text-secondary)]">
-              Segments skipped (&lt; {rca.min_sample} items)
+              Skipped (under {rca.min_sample} orders)
             </p>
           </div>
         </section>
@@ -178,21 +178,24 @@ export function RootCauseClient() {
       <div className="grid gap-6 lg:grid-cols-12">
         <section className="glass-panel overflow-hidden rounded-3xl p-6 lg:col-span-8">
           <h2 className="mb-1 font-display text-base font-semibold text-[var(--text-primary)]">
-            Ranked Excess Return Contributors (Click row to inspect evidence)
+            Biggest Return Drivers
           </h2>
-          <p className="mb-4 text-[11px] text-[var(--text-secondary)]">{rca?.methodology_note}</p>
+          <p className="mb-4 text-[11px] text-[var(--text-secondary)]">
+            Click any row to see the main return reasons and customer feedback on the right. Small
+            items with too few orders are filtered out automatically.
+          </p>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-left text-xs">
+            <table className="w-full min-w-[600px] text-left text-xs">
               <thead className="border-b border-[var(--border-subtle)] font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
                 <tr>
-                  <th className="pb-3 pr-3">Segment</th>
-                  <th className="pb-3 pr-3 text-right">Base %</th>
-                  <th className="pb-3 pr-3 text-right">Curr % (95% CI)</th>
-                  <th className="pb-3 pr-3 text-right">Δ pp</th>
-                  <th className="pb-3 pr-3 text-right">Excess Ret.</th>
-                  <th className="pb-3 pr-3 text-right">Pareto %</th>
-                  <th className="pb-3 text-right">Sig.</th>
+                  <th className="pb-3 pr-3">Item</th>
+                  <th className="pb-3 pr-3 text-right">Before</th>
+                  <th className="pb-3 pr-3 text-right">Now</th>
+                  <th className="pb-3 pr-3 text-right">Change</th>
+                  <th className="pb-3 pr-3 text-right">Extra Ret.</th>
+                  <th className="pb-3 pr-3 text-right">Share</th>
+                  <th className="pb-3 text-right">Signal</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-subtle)]">
@@ -210,16 +213,16 @@ export function RootCauseClient() {
                     >
                       <td className="py-3 pr-3 font-medium text-[var(--text-primary)]">
                         {c.segment_label}
-                        <span className="block font-mono text-[10px] text-[var(--text-secondary)]">
-                          n={c.current_n} · Loss {formatINR(c.excess_loss_inr, true)}
+                        <span className="block text-[10px] text-[var(--text-secondary)]">
+                          {c.current_n} orders · Est. loss {formatINR(c.excess_loss_inr, true)}
                         </span>
                       </td>
                       <td className="py-3 pr-3 text-right font-mono">{c.baseline_rate_pct}%</td>
-                      <td className="py-3 pr-3 text-right font-mono">
+                      <td
+                        className="py-3 pr-3 text-right font-mono font-medium"
+                        title={`95% range: ${c.current_ci_low}%–${c.current_ci_high}%`}
+                      >
                         {c.current_rate_pct}%
-                        <span className="block text-[9px] text-[var(--text-secondary)]">
-                          [{c.current_ci_low}–{c.current_ci_high}]
-                        </span>
                       </td>
                       <td
                         className={`py-3 pr-3 text-right font-mono font-semibold ${
@@ -227,17 +230,19 @@ export function RootCauseClient() {
                         }`}
                       >
                         {c.delta_pp > 0 ? "+" : ""}
-                        {c.delta_pp}
+                        {c.delta_pp} pts
                       </td>
                       <td className="py-3 pr-3 text-right font-mono font-semibold">
                         {c.excess_returns > 0 ? "+" : ""}
-                        {c.excess_returns}
+                        {Math.round(c.excess_returns)}
                       </td>
                       <td className="py-3 pr-3 text-right font-mono">{c.pareto_share_pct}%</td>
                       <td className="py-3 text-right">
-                        <Badge variant={c.statistically_significant ? "rose" : "neutral"}>
-                          {c.statistically_significant ? `z=${c.z_score}` : "NS"}
-                        </Badge>
+                        <span title={`z-score: ${c.z_score}`}>
+                          <Badge variant={c.statistically_significant ? "rose" : "neutral"}>
+                            {c.statistically_significant ? "Real Spike" : "Normal"}
+                          </Badge>
+                        </span>
                       </td>
                     </tr>
                   );
@@ -252,7 +257,7 @@ export function RootCauseClient() {
           <div className="flex items-center gap-2">
             <Activity className="h-4 w-4 text-[var(--accent-primary)]" />
             <h2 className="font-display text-base font-semibold text-[var(--text-primary)]">
-              Traceable Evidence
+              Why It Happened
             </h2>
           </div>
           {drill ? (

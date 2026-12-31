@@ -325,3 +325,49 @@ body {
     animation: none;
   }
 }
+
+/* Crisp, executive PDF printing — no invisible gradient text or blurry glass boxes */
+@media print {
+  /* Zero page margin hides Chrome's default date/URL (localhost:3000/app/reports) header & footer */
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  html,
+  body,
+  .fitguard-stage {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #1a1012 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  main {
+    padding: 10mm 12mm !important;
+  }
+
+  section,
+  tr,
+  article {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .text-sunset-gradient {
+    background: none !important;
+    -webkit-background-clip: initial !important;
+    background-clip: initial !important;
+    color: #db2777 !important;
+  }
+
+  .glass-panel,
+  .glass-pill {
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+    border: 1px solid #e5dad6 !important;
+  }
+}

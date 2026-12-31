@@ -102,15 +102,15 @@ export function FitRecommendationClient() {
     <div className="space-y-6">
       <div className="space-y-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="sunset">Flagship Size &amp; Fit Engine</Badge>
-          <Badge variant="neutral">Rule Baseline + Empirical Fit Skew</Badge>
+          <Badge variant="sunset">Smart Size Finder</Badge>
+          <Badge variant="neutral">Brand Chart + Past Feedback</Badge>
         </div>
         <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
           AI Size &amp; Fit <span className="text-sunset-gradient">Recommendation</span>
         </h1>
-        <p className="text-xs text-[var(--text-secondary)]">
-          Compares customer measurements against brand-specific size charts, fit ease, and real
-          historical <span className="font-mono">too_small / too_large</span> return feedback.
+        <p className="max-w-2xl text-xs text-[var(--text-secondary)]">
+          Matches a shopper&apos;s measurements against each brand&apos;s size chart and adjusts for
+          products that past buyers reported as running too tight or too loose.
         </p>
       </div>
 
@@ -344,10 +344,11 @@ export function FitRecommendationClient() {
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="space-y-1">
               <h2 className="font-display text-base font-semibold text-[var(--text-primary)]">
-                Transparent Fit Validation (Consented Profiles with Fit Returns)
+                How Well Do These Size Tips Work?
               </h2>
               <p className="max-w-3xl text-xs text-[var(--text-secondary)]">
-                {validation.methodology_note}
+                Checked against past orders returned for feeling too tight or too loose — showing
+                how often we correctly nudge buyers toward a bigger or smaller size.
               </p>
             </div>
             <div className="flex flex-wrap gap-3 text-center">
@@ -355,22 +356,22 @@ export function FitRecommendationClient() {
                 <p className="font-mono text-lg font-bold text-[var(--text-primary)]">
                   {validation.rule_baseline_alignment_pct}%
                 </p>
-                <p className="text-[10px] text-[var(--text-secondary)]">Rule Baseline</p>
+                <p className="text-[10px] text-[var(--text-secondary)]">Size Chart Only</p>
               </div>
               <div className="rounded-2xl border border-[var(--accent-primary)]/40 bg-[var(--accent-soft)] px-4 py-2.5">
                 <p className="font-mono text-lg font-bold text-[var(--accent-primary)]">
                   {validation.feedback_adjusted_alignment_pct}%
                 </p>
                 <p className="text-[10px] text-[var(--text-secondary)]">
-                  Feedback-Adjusted ({validation.delta_pp >= 0 ? "+" : ""}
-                  {validation.delta_pp} pp)
+                  With Buyer Feedback ({validation.delta_pp >= 0 ? "+" : ""}
+                  {validation.delta_pp} pts)
                 </p>
               </div>
               <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)]/70 px-4 py-2.5">
                 <p className="font-mono text-lg font-bold text-[var(--text-primary)]">
-                  {validation.evaluated_fit_returns}
+                  {validation.evaluated_fit_returns.toLocaleString("en-IN")}
                 </p>
-                <p className="text-[10px] text-[var(--text-secondary)]">Evaluated Returns</p>
+                <p className="text-[10px] text-[var(--text-secondary)]">Orders Checked</p>
               </div>
             </div>
           </div>

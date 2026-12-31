@@ -127,21 +127,21 @@ export function ActionTrackerClient() {
           <div className="flex flex-wrap gap-2">
             <Badge variant="sunset">
               <ClipboardCheck className="h-3.5 w-3.5" />
-              Closed-Loop Issue Ownership
+              Team Follow-Up Board
             </Badge>
             {avgDelta !== null && (
               <Badge variant={avgDelta <= 0 ? "emerald" : "rose"}>
-                Avg Post vs Baseline: {avgDelta > 0 ? "+" : ""}
-                {avgDelta} pp
+                Avg Change: {avgDelta > 0 ? "+" : ""}
+                {avgDelta} pts
               </Badge>
             )}
           </div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
             Business <span className="text-sunset-gradient">Action Tracker</span>
           </h1>
-          <p className="text-xs text-[var(--text-secondary)]">
-            Track detected issues from investigation through resolution and monitor pre- vs.
-            post-intervention return rates.
+          <p className="max-w-2xl text-xs text-[var(--text-secondary)]">
+            Assign every return problem to a team, track progress until it is fixed, and check
+            whether returns actually went down afterward.
           </p>
         </div>
 
@@ -167,51 +167,69 @@ export function ActionTrackerClient() {
       )}
 
       {showCreate && (
-        <section className="glass-panel grid gap-3 rounded-3xl p-6 sm:grid-cols-2">
-          <input
-            placeholder="Action title (e.g., Audit Kurtas batch size chart)"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className="rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]"
-          />
-          <input
-            placeholder="Assigned team"
-            value={team}
-            onChange={(e) => setTeam(e.target.value)}
-            className="rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]"
-          />
-          <input
-            placeholder="Problem summary"
-            value={summary}
-            onChange={(e) => setSummary(e.target.value)}
-            className="rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 text-xs text-[var(--text-primary)] sm:col-span-2"
-          />
-          <input
-            placeholder="Suspected root cause"
-            value={rootCause}
-            onChange={(e) => setRootCause(e.target.value)}
-            className="rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]"
-          />
-          <input
-            type="number"
-            placeholder="Baseline return rate (%)"
-            value={baseline}
-            onChange={(e) => setBaseline(e.target.value)}
-            className="rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 font-mono text-xs text-[var(--text-primary)]"
-          />
-          <input
-            placeholder="Recommended action"
-            value={actionText}
-            onChange={(e) => setActionText(e.target.value)}
-            className="rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 text-xs text-[var(--text-primary)] sm:col-span-2"
-          />
+        <section className="glass-panel grid gap-4 rounded-3xl p-6 sm:grid-cols-2">
+          <label className="space-y-1 text-[11px] font-medium text-[var(--text-secondary)]">
+            <span>Task Title</span>
+            <input
+              placeholder="e.g. Check Kurtas size chart"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="w-full rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]"
+            />
+          </label>
+          <label className="space-y-1 text-[11px] font-medium text-[var(--text-secondary)]">
+            <span>Assigned Team</span>
+            <input
+              placeholder="e.g. Product & Sizing"
+              value={team}
+              onChange={(e) => setTeam(e.target.value)}
+              className="w-full rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]"
+            />
+          </label>
+          <label className="space-y-1 text-[11px] font-medium text-[var(--text-secondary)] sm:col-span-2">
+            <span>What&apos;s the Problem?</span>
+            <input
+              placeholder="Briefly describe the return issue"
+              value={summary}
+              onChange={(e) => setSummary(e.target.value)}
+              className="w-full rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]"
+            />
+          </label>
+          <label className="space-y-1 text-[11px] font-medium text-[var(--text-secondary)]">
+            <span>Likely Reason</span>
+            <input
+              placeholder="e.g. Runs tight around chest"
+              value={rootCause}
+              onChange={(e) => setRootCause(e.target.value)}
+              className="w-full rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]"
+            />
+          </label>
+          <label className="space-y-1 text-[11px] font-medium text-[var(--text-secondary)]">
+            <span>Starting Return Rate (%)</span>
+            <input
+              type="number"
+              placeholder="e.g. 42"
+              value={baseline}
+              onChange={(e) => setBaseline(e.target.value)}
+              className="w-full rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 font-mono text-xs text-[var(--text-primary)]"
+            />
+          </label>
+          <label className="space-y-1 text-[11px] font-medium text-[var(--text-secondary)] sm:col-span-2">
+            <span>What Should Be Done?</span>
+            <input
+              placeholder="e.g. Update product page size note and inspect batch"
+              value={actionText}
+              onChange={(e) => setActionText(e.target.value)}
+              className="w-full rounded-xl border border-[var(--border-glass)] bg-[var(--surface-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]"
+            />
+          </label>
           <div className="sm:col-span-2">
             <button
               type="button"
               onClick={() => void handleCreate()}
               className="sunset-beam-cta rounded-full px-5 py-2 text-xs font-semibold"
             >
-              Create Action
+              Create Task
             </button>
           </div>
         </section>
@@ -284,14 +302,14 @@ export function ActionTrackerClient() {
               <strong className="text-semantic-emerald">Action:</strong> {a.recommended_action}
             </p>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3 font-mono text-[11px]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3 text-[11px]">
               <span className="text-[var(--text-secondary)]">
-                Baseline: {a.baseline_return_rate ?? "—"}% · Post: {a.post_return_rate ?? "—"}%
+                Before: <strong className="font-mono">{a.baseline_return_rate ?? "—"}%</strong> ·
+                After: <strong className="font-mono">{a.post_return_rate ?? "—"}%</strong>
               </span>
               {a.delta_pp !== null && (
                 <Badge variant={a.delta_pp <= 0 ? "emerald" : "rose"}>
-                  Δ {a.delta_pp > 0 ? "+" : ""}
-                  {a.delta_pp} pp
+                  {a.delta_pp <= 0 ? `Down ${Math.abs(a.delta_pp)}` : `Up ${a.delta_pp}`} pts
                 </Badge>
               )}
             </div>

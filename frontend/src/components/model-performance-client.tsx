@@ -63,45 +63,59 @@ export function ModelPerformanceClient() {
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="sunset">
             <Award className="h-3.5 w-3.5" />
-            Champion: {report.champion_model_name}
+            Best Model: {report.champion_model_name}
           </Badge>
           <Badge variant="emerald">
             <ShieldCheck className="h-3.5 w-3.5" />
-            Chronological Split · Zero Leakage
+            Fairly Tested on Newer Orders
           </Badge>
-          <Badge variant="amber">Synthetic Demo Data</Badge>
+          <Badge variant="amber">Sample Demo Data</Badge>
         </div>
         <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-          Model <span className="text-sunset-gradient">Performance &amp; Calibration</span>
+          Model <span className="text-sunset-gradient">Accuracy &amp; Reliability</span>
         </h1>
-        <p className="font-mono text-xs text-[var(--text-secondary)]">
-          Train: {report.split.train_rows.toLocaleString("en-IN")} ({report.split.train_date_range})
-          · Val: {report.split.val_rows.toLocaleString("en-IN")} · Holdout Test:{" "}
-          {report.split.test_rows.toLocaleString("en-IN")} ({report.split.test_date_range})
+        <p className="text-xs text-[var(--text-secondary)]">
+          Tested fairly on newer orders the model had never seen before — comparing four prediction
+          models side by side.
         </p>
       </div>
 
       {/* Comparison Table */}
       <section className="glass-panel overflow-hidden rounded-3xl p-6">
         <h2 className="mb-1 font-display text-base font-semibold text-[var(--text-primary)]">
-          Holdout Test Set Comparison (Click row to inspect curves)
+          Model Comparison (Click any row to inspect charts)
         </h2>
         <p className="mb-4 text-xs text-[var(--text-secondary)]">
-          Models compared beyond raw accuracy using PR-AUC, ROC-AUC, Brier calibration, and net
-          business savings.
+          Judged not just by overall accuracy, but by how well each model catches real returns and
+          saves money.
         </p>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-xs">
-            <thead className="border-b border-[var(--border-subtle)] font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
+            <thead className="border-b border-[var(--border-subtle)] text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
               <tr>
                 <th className="pb-3 pr-4">Model</th>
-                <th className="pb-3 pr-3 text-right">ROC-AUC</th>
-                <th className="pb-3 pr-3 text-right">PR-AUC</th>
-                <th className="pb-3 pr-3 text-right">Brier (Raw → Cal)</th>
-                <th className="pb-3 pr-3 text-right">Prec@0.5</th>
-                <th className="pb-3 pr-3 text-right">Recall@0.5</th>
-                <th className="pb-3 pr-3 text-right">F1@0.5</th>
-                <th className="pb-3 text-right">Best Thresh Savings</th>
+                <th className="pb-3 pr-3 text-right" title="ROC-AUC (higher is better)">
+                  Ranking Score
+                </th>
+                <th className="pb-3 pr-3 text-right" title="PR-AUC (higher is better)">
+                  Catch Score
+                </th>
+                <th
+                  className="pb-3 pr-3 text-right"
+                  title="Brier score: raw → calibrated (lower is better)"
+                >
+                  Error (Before → After)
+                </th>
+                <th className="pb-3 pr-3 text-right" title="Precision at 0.50 cutoff">
+                  Alert Precision
+                </th>
+                <th className="pb-3 pr-3 text-right" title="Recall at 0.50 cutoff">
+                  Returns Caught
+                </th>
+                <th className="pb-3 pr-3 text-right" title="F1 score at 0.50 cutoff">
+                  Balance Score
+                </th>
+                <th className="pb-3 text-right">Best Savings</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-subtle)]">
@@ -122,7 +136,7 @@ export function ModelPerformanceClient() {
                       {m.model_name}{" "}
                       {isChamp && (
                         <Badge variant="sunset" className="ml-2">
-                          Champion
+                          Best
                         </Badge>
                       )}
                     </td>
@@ -139,7 +153,7 @@ export function ModelPerformanceClient() {
                     <td className="py-3 pr-3 text-right font-mono">{m.recall_at_050.toFixed(3)}</td>
                     <td className="py-3 pr-3 text-right font-mono">{m.f1_at_050.toFixed(3)}</td>
                     <td className="py-3 text-right font-mono text-semantic-emerald">
-                      {formatINR(m.optimal_threshold_net_savings_inr)} @{m.optimal_threshold}
+                      {formatINR(m.optimal_threshold_net_savings_inr)}
                     </td>
                   </tr>
                 );
@@ -152,9 +166,13 @@ export function ModelPerformanceClient() {
       {/* Diagnostic Curves */}
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="glass-panel rounded-3xl p-6">
-          <h2 className="mb-3 font-display text-sm font-semibold text-[var(--text-primary)]">
-            ROC Curve — {active.model_name} (AUC {active.roc_auc.toFixed(3)})
+          <h2 className="mb-0.5 font-display text-sm font-semibold text-[var(--text-primary)]">
+            How Well It Separates Returns — {active.model_name}
           </h2>
+          <p className="mb-3 text-[11px] text-[var(--text-secondary)]">
+            Higher curve above the dashed line means better predictions (score:{" "}
+            {active.roc_auc.toFixed(3)}).
+          </p>
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={active.roc_curve}>
@@ -178,7 +196,7 @@ export function ModelPerformanceClient() {
                 <Line
                   type="monotone"
                   dataKey="y"
-                  name="TPR"
+                  name="Returns Caught"
                   stroke="#F43F8C"
                   strokeWidth={2.2}
                   dot={false}
@@ -189,9 +207,12 @@ export function ModelPerformanceClient() {
         </section>
 
         <section className="glass-panel rounded-3xl p-6">
-          <h2 className="mb-3 font-display text-sm font-semibold text-[var(--text-primary)]">
-            Calibration Curve (Platt Recalibrated)
+          <h2 className="mb-0.5 font-display text-sm font-semibold text-[var(--text-primary)]">
+            Are Predicted Chances Honest?
           </h2>
+          <p className="mb-3 text-[11px] text-[var(--text-secondary)]">
+            Closer to the dashed line means predicted return % matches what actually happened.
+          </p>
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={active.calibration_curve}>
@@ -215,7 +236,7 @@ export function ModelPerformanceClient() {
                 <Line
                   type="monotone"
                   dataKey="observed_rate"
-                  name="Observed Rate"
+                  name="Actual Return Rate"
                   stroke="#F97316"
                   strokeWidth={2.2}
                   dot={{ r: 4, fill: "#F97316" }}
@@ -226,13 +247,13 @@ export function ModelPerformanceClient() {
         </section>
 
         <section className="glass-panel rounded-3xl p-6">
-          <h2 className="mb-1 font-display text-sm font-semibold text-[var(--text-primary)]">
-            Business Cost-Sensitive Threshold Curve
+          <h2 className="mb-0.5 font-display text-sm font-semibold text-[var(--text-primary)]">
+            Where We Save the Most Money
           </h2>
           <p className="mb-3 text-[11px] text-[var(--text-secondary)]">
-            Intervention cost ₹{report.business_cost_assumptions.intervention_cost_inr} ·
-            Preventable loss ₹{report.business_cost_assumptions.preventable_return_loss_inr} ·
-            Assumed efficacy {report.business_cost_assumptions.intervention_efficacy_pct}%
+            Reminder cost ₹{report.business_cost_assumptions.intervention_cost_inr} · Return loss ₹
+            {report.business_cost_assumptions.preventable_return_loss_inr} · Assumed fix rate{" "}
+            {report.business_cost_assumptions.intervention_efficacy_pct}%
           </p>
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -240,6 +261,7 @@ export function ModelPerformanceClient() {
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(168,162,158,0.14)" />
                 <XAxis dataKey="threshold" tick={{ fontSize: 10, fill: "#9E9390" }} />
                 <YAxis
+                  width={68}
                   tickFormatter={(v) => formatINR(Number(v), true)}
                   tick={{ fontSize: 10, fill: "#9E9390" }}
                 />
@@ -247,7 +269,7 @@ export function ModelPerformanceClient() {
                 <ReferenceLine y={0} stroke="rgba(255,255,255,0.28)" />
                 <Bar
                   dataKey="net_savings_inr"
-                  name="Net Savings (INR)"
+                  name="Net Savings"
                   fill="#10B981"
                   radius={[6, 6, 0, 0]}
                 />
@@ -258,78 +280,81 @@ export function ModelPerformanceClient() {
 
         <section className="glass-panel rounded-3xl p-6">
           <h2 className="mb-3 font-display text-sm font-semibold text-[var(--text-primary)]">
-            Global Feature Importance — {active.model_name}
+            What Signals Matter Most — {active.model_name}
           </h2>
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={active.feature_importance.slice(0, 8)} layout="vertical">
+              <BarChart
+                data={active.feature_importance.slice(0, 8).map((f) => ({
+                  ...f,
+                  label: f.feature.replaceAll("_", " "),
+                }))}
+                layout="vertical"
+              >
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(168,162,158,0.14)" />
                 <XAxis type="number" tick={{ fontSize: 10, fill: "#9E9390" }} />
                 <YAxis
                   type="category"
-                  dataKey="feature"
-                  width={150}
-                  tick={{ fontSize: 10, fill: "#9E9390" }}
+                  dataKey="label"
+                  width={165}
+                  interval={0}
+                  tick={{ fontSize: 10, fill: "#6B5E5B" }}
                 />
                 <Tooltip contentStyle={TOOLTIP_STYLE} />
-                <Bar
-                  dataKey="importance"
-                  name="Relative Importance"
-                  fill="#FB7185"
-                  radius={[0, 6, 6, 0]}
-                />
+                <Bar dataKey="importance" name="Importance" fill="#FB7185" radius={[0, 6, 6, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </section>
       </div>
 
-      {/* Confusion Matrix + Limitations */}
+      {/* Prediction Results + Limits */}
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="glass-panel rounded-3xl p-6">
           <h2 className="mb-4 font-display text-sm font-semibold text-[var(--text-primary)]">
-            Confusion Matrix @ 0.50 Threshold
+            Prediction Results Breakdown
           </h2>
           <div className="grid grid-cols-2 gap-3 text-center">
             <div className="rounded-2xl border border-semantic-emerald/30 bg-semantic-emerald/10 p-4">
               <p className="font-mono text-2xl font-bold text-semantic-emerald">
                 {cm.tn.toLocaleString("en-IN")}
               </p>
-              <p className="text-[11px] text-[var(--text-secondary)]">True Negatives (Kept)</p>
+              <p className="text-[11px] text-[var(--text-secondary)]">Correctly Marked Kept</p>
             </div>
             <div className="rounded-2xl border border-semantic-amber/30 bg-semantic-amber/10 p-4">
               <p className="font-mono text-2xl font-bold text-semantic-amber">
                 {cm.fp.toLocaleString("en-IN")}
               </p>
-              <p className="text-[11px] text-[var(--text-secondary)]">False Positives</p>
+              <p className="text-[11px] text-[var(--text-secondary)]">False Alarm (Stayed Sold)</p>
             </div>
             <div className="rounded-2xl border border-semantic-rose/30 bg-semantic-rose/10 p-4">
               <p className="font-mono text-2xl font-bold text-semantic-rose">
                 {cm.fn.toLocaleString("en-IN")}
               </p>
-              <p className="text-[11px] text-[var(--text-secondary)]">False Negatives</p>
+              <p className="text-[11px] text-[var(--text-secondary)]">Missed Return</p>
             </div>
             <div className="rounded-2xl border border-[var(--accent-primary)]/35 bg-[var(--accent-soft)] p-4">
               <p className="font-mono text-2xl font-bold text-[var(--accent-primary)]">
                 {cm.tp.toLocaleString("en-IN")}
               </p>
-              <p className="text-[11px] text-[var(--text-secondary)]">True Positives (Returned)</p>
+              <p className="text-[11px] text-[var(--text-secondary)]">Correctly Caught Return</p>
             </div>
           </div>
         </section>
 
         <section className="glass-panel rounded-3xl p-6">
           <h2 className="mb-3 font-display text-sm font-semibold text-[var(--text-primary)]">
-            Model Limitations &amp; Leakage Guardrails
+            Honest Limits &amp; Fairness Checks
           </h2>
           <ul className="list-disc space-y-2 pl-5 text-xs text-[var(--text-secondary)]">
             {report.limitations.map((lim, i) => (
               <li key={i}>{lim}</li>
             ))}
           </ul>
-          <p className="mt-4 font-mono text-[10px] text-[var(--text-secondary)]">
-            Excluded post-order leakage columns ({report.banned_leakage_columns_excluded.length}):{" "}
-            {report.banned_leakage_columns_excluded.slice(0, 8).join(", ")}…
+          <p className="mt-4 text-[11px] text-[var(--text-secondary)]">
+            <strong>{report.banned_leakage_columns_excluded.length} after-order details</strong>{" "}
+            (such as delivery delays and refund status) are strictly left out so predictions stay
+            fair and realistic before an order ships.
           </p>
         </section>
       </div>

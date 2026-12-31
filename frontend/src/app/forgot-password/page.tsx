@@ -167,8 +167,8 @@ export default function ForgotPasswordPage() {
           <div className="space-y-4 text-center">
             <CheckCircle2 className="mx-auto h-10 w-10 text-semantic-emerald" />
             <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-              Your password has been updated using PBKDF2-HMAC-SHA256 and the previous reset token
-              is now automatically invalidated.
+              Your password has been securely updated and the previous reset token is now
+              automatically invalidated.
             </p>
             <Link
               href="/login"

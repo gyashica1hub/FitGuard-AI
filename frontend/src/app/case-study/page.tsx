@@ -46,18 +46,16 @@ export default function CaseStudyPage() {
         <div className="max-w-3xl space-y-4">
           <Badge variant="amber">
             <FileBarChart2 className="h-3.5 w-3.5" />
-            Synthetic Dataset Case Study · Seed 42
+            Demo Dataset Case Study
           </Badge>
           <h1 className="font-display text-4xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl">
             Verified operational scenarios inside our dataset.
           </h1>
           <p className="text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-            Every figure below is computed directly from our seeded demo dataset (
+            Every figure below is computed directly from our demonstration dataset (
             <span className="font-mono">60,000</span> orders ·{" "}
-            <span className="font-mono">75,486</span> delivered items ·{" "}
-            <span className="font-mono">data_source = &apos;synthetic&apos;</span>). Public
-            reference datasets (Women&apos;s Clothing Reviews, ModCloth/RentTheRunway, Olist) are
-            documented separately in <span className="font-mono">docs/DATASET_INVENTORY.md</span>.
+            <span className="font-mono">75,486</span> delivered items). Public reference datasets
+            (Women&apos;s Clothing Reviews, ModCloth/RentTheRunway, Olist) are cataloged separately.
           </p>
         </div>
 

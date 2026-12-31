@@ -51,7 +51,7 @@ export default function SettingsPage() {
           <p className="font-mono text-xs text-[var(--text-secondary)]">
             {activeUser
               ? `${activeUser.email} · Role: ${activeUser.role.replaceAll("_", " ")}`
-              : "Unauthenticated recruiter preview — sign in to activate role-scoped JWT permissions"}
+              : "Read-only preview — sign in to unlock team actions and editing permissions."}
           </p>
         </div>
         <Badge variant={activeUser ? "emerald" : "amber"}>
@@ -75,7 +75,7 @@ export default function SettingsPage() {
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 text-semantic-emerald" />
           <h2 className="font-display text-base font-semibold text-[var(--text-primary)]">
-            6-Role RBAC Permissions (Live from API)
+            Team Roles &amp; Permissions
           </h2>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

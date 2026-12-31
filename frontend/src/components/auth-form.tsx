@@ -66,7 +66,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         </h1>
         <Badge variant="emerald" className="mx-auto">
           {isSignup ? <UserPlus className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
-          PBKDF2 · HS256 JWT · 6-Role RBAC Active
+          Secure Role-Based Workspace Access
         </Badge>
       </div>
 

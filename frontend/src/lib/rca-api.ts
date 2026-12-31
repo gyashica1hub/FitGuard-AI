@@ -150,7 +150,10 @@ export async function runAlertScan(): Promise<unknown> {
   });
   if (!res.ok) {
     if (res.status === 401) throw new Error("Sign in required — Demo Mode is read-only.");
-    if (res.status === 403) throw new Error("Your role cannot run alert scans.");
+    if (res.status === 403)
+      throw new Error(
+        "Only Admin, Business Analyst, or Supply Chain Manager roles can run alert scans."
+      );
     throw new Error(`HTTP ${res.status} running alert scan`);
   }
   return res.json();
@@ -167,7 +170,10 @@ export async function updateAlertStatus(
   });
   if (!res.ok) {
     if (res.status === 401) throw new Error("Sign in required — Demo Mode is read-only.");
-    if (res.status === 403) throw new Error("Your role cannot update alert statuses.");
+    if (res.status === 403)
+      throw new Error(
+        "Only Admin, Business Analyst, or Supply Chain Manager roles can update alert statuses."
+      );
     throw new Error(`HTTP ${res.status} updating alert`);
   }
   return res.json();

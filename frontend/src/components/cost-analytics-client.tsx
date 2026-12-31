@@ -83,17 +83,20 @@ export function CostAnalyticsClient() {
         <div className="flex flex-wrap gap-2">
           <Badge variant="sunset">
             <Calculator className="h-3.5 w-3.5" />
-            Zero Double-Counting Economics
+            Return Loss Breakdown
           </Badge>
           <Badge variant="amber">
-            {data.cost_basis_split.actual_share_pct}% Actual Recorded ·{" "}
+            {data.cost_basis_split.actual_share_pct}% Actual ·{" "}
             {(100 - data.cost_basis_split.actual_share_pct).toFixed(2)}% Estimated
           </Badge>
         </div>
         <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
           Return Cost <span className="text-sunset-gradient">&amp; Financial Impact</span>
         </h1>
-        <p className="text-xs text-[var(--text-secondary)]">{data.accounting_note}</p>
+        <p className="max-w-2xl text-xs text-[var(--text-secondary)]">
+          Shows the true money lost on returns — packing, shipping, handling, and damaged stock —
+          without counting the same refund twice.
+        </p>
       </div>
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

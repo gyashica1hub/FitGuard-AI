@@ -56,17 +56,17 @@ export function FitStorefrontWidget({ product, result }: FitStorefrontWidgetProp
         <div className="space-y-1">
           <Badge variant="sunset">
             <ShoppingBag className="h-3.5 w-3.5" />
-            B2B → B2C Storefront Preview
+            Shopper View Preview
           </Badge>
           <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
-            Embeddable &ldquo;Size Finder&rdquo; Product Page Widget
+            Storefront &ldquo;Size Finder&rdquo; Preview
           </h2>
           <p className="text-xs text-[var(--text-secondary)]">
-            Preview of what a shopper sees when a brand embeds FitGuard AI on Shopify, D2C web, or
-            marketplace product pages.
+            Here is what a shopper actually sees on a brand&apos;s product page before choosing a
+            size.
           </p>
         </div>
-        <Badge variant="emerald">Illustrative Embed Preview</Badge>
+        <Badge variant="emerald">Live Preview</Badge>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
@@ -189,18 +189,16 @@ export function FitStorefrontWidget({ product, result }: FitStorefrontWidgetProp
                 )}
               </button>
             </div>
-            <pre className="whitespace-pre-wrap break-all rounded-2xl border border-[var(--border-subtle)] bg-[#100B0D] p-4 font-mono text-[10.5px] leading-relaxed text-[#FDA4AF]">
+            <pre className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)] bg-[#100B0D] p-4 font-mono text-[10px] leading-relaxed text-[#FDA4AF]">
               <code>{embedSnippet}</code>
             </pre>
             <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">
-              Paste into Shopify Liquid, Next.js, or WooCommerce PDP templates. In production this
-              calls <span className="font-mono">POST /api/v1/fit/recommend</span> and never shares
-              raw customer measurements across brands.
+              A brand&apos;s developer pastes this short snippet onto their Shopify or online store
+              product page to show the size box above automatically.
             </p>
           </div>
-          <p className="font-mono text-[10px] text-[var(--text-secondary)]">
-            Adaptive light &amp; dark theming · Note: CDN snippet shown is a conceptual integration
-            spec.
+          <p className="text-[10px] text-[var(--text-secondary)]">
+            Matches light &amp; dark store themes · Example snippet for illustration.
           </p>
         </div>
       </div>

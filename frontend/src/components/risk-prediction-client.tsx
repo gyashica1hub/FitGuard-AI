@@ -133,15 +133,15 @@ export function RiskPredictionClient() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="sunset">Pre-Purchase ML + SHAP</Badge>
-            <Badge variant="neutral">Zero Target Leakage</Badge>
+            <Badge variant="sunset">Early Return Warning</Badge>
+            <Badge variant="neutral">Pre-Order Check Only</Badge>
           </div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
             Return Risk <span className="text-sunset-gradient">Prediction</span>
           </h1>
-          <p className="text-xs text-[var(--text-secondary)]">
-            Estimate calibrated return probability using pre-purchase features only, inspect SHAP
-            drivers, and trigger helpful non-punitive nudges.
+          <p className="max-w-2xl text-xs text-[var(--text-secondary)]">
+            Check how likely an order is to be returned <em>before</em> it ships, see the main
+            reasons why, and get helpful ways to prevent it without blocking shoppers.
           </p>
         </div>
 
@@ -154,7 +154,7 @@ export function RiskPredictionClient() {
             }}
             className="glass-pill rounded-full px-3.5 py-1.5 text-xs font-medium text-[var(--accent-primary)] hover:border-[var(--accent-primary)]"
           >
-            Preset: High-Risk COD Kurta
+            Try Example: High-Risk Order
           </button>
           <button
             type="button"
@@ -343,11 +343,11 @@ export function RiskPredictionClient() {
             className="sunset-beam-cta inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold transition hover:brightness-110 disabled:opacity-60"
           >
             <Sparkles className="h-4 w-4" />
-            {loading ? "Scoring with SHAP…" : "Predict Return Risk"}
+            {loading ? "Checking risk…" : "Check Return Risk"}
           </button>
         </section>
 
-        {/* Result & SHAP Panel */}
+        {/* Result & Drivers Panel */}
         <section className="glass-panel flex flex-col gap-5 rounded-3xl p-6 lg:col-span-7">
           {error && (
             <div className="flex items-center gap-2 rounded-2xl border border-semantic-rose/30 bg-semantic-rose/10 p-4 text-xs text-semantic-rose">
@@ -360,11 +360,11 @@ export function RiskPredictionClient() {
             <div className="flex flex-1 flex-col items-center justify-center gap-3 py-14 text-center">
               <ShieldAlert className="h-10 w-10 text-[var(--accent-primary)]/70" />
               <p className="font-display text-lg font-semibold text-[var(--text-primary)]">
-                Ready to score a pre-purchase order
+                Ready to check an order
               </p>
               <p className="max-w-sm text-xs text-[var(--text-secondary)]">
-                Click <strong>Predict Return Risk</strong> or select a preset above to run live
-                calibrated inference + real SHAP explanations.
+                Click <strong>Check Return Risk</strong> or try an example above to see the chance
+                of return and the main reasons behind it.
               </p>
             </div>
           ) : (
@@ -372,32 +372,32 @@ export function RiskPredictionClient() {
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
                 <div>
                   <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
-                    {result.model_name} · {result.model_version}
+                    Estimated Return Chance
                   </p>
                   <p className="text-sunset-gradient font-mono text-4xl font-bold">
                     {result.return_probability_pct.toFixed(1)}%
                   </p>
                   <p className="text-xs text-[var(--text-secondary)]">
-                    Calibrated return probability
+                    Based on order details before dispatch
                   </p>
                 </div>
                 <div className="flex flex-col items-end gap-2">
                   <Badge variant={tierBadge} className="px-3.5 py-1 text-xs uppercase">
                     {result.risk_tier} risk
                   </Badge>
-                  <span className="font-mono text-[11px] text-[var(--text-secondary)]">
-                    Thresholds: Low &lt; {(result.thresholds.low_max * 100).toFixed(0)}% · High ≥{" "}
-                    {(result.thresholds.high_min * 100).toFixed(0)}%
+                  <span className="text-[11px] text-[var(--text-secondary)]">
+                    Low under {(result.thresholds.low_max * 100).toFixed(0)}% · High{" "}
+                    {(result.thresholds.high_min * 100).toFixed(0)}%+
                   </span>
                 </div>
               </div>
 
               <div>
                 <h3 className="font-display text-sm font-semibold text-[var(--text-primary)]">
-                  SHAP Feature Attribution (Top Drivers)
+                  Main Reasons Behind This Score
                 </h3>
                 <p className="mb-3 text-[11px] text-[var(--text-secondary)]">
-                  Pink bars push probability upward · Emerald bars reduce return risk
+                  Pink bars raise return risk · Green bars lower return risk
                 </p>
                 <div className="h-64 w-full">
                   <ResponsiveContainer width="100%" height="100%">
@@ -428,15 +428,15 @@ export function RiskPredictionClient() {
               <div className="space-y-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)]/70 p-4">
                 <p className="flex items-center gap-2 text-xs font-semibold text-semantic-emerald">
                   <CheckCircle2 className="h-4 w-4" />
-                  Recommended Helpful Interventions (Non-Punitive)
+                  Helpful Steps to Reduce Risk
                 </p>
                 <ul className="list-disc space-y-1.5 pl-5 text-xs text-[var(--text-secondary)]">
                   {result.recommended_interventions.map((rec, i) => (
                     <li key={i}>{rec}</li>
                   ))}
                 </ul>
-                <p className="pt-1 font-mono text-[10px] text-[var(--text-secondary)]/75">
-                  {result.note}
+                <p className="pt-1 text-[10px] text-[var(--text-secondary)]/80">
+                  Built for helpful customer guidance — never used to block purchases or returns.
                 </p>
               </div>
             </>

@@ -226,10 +226,10 @@ export function ExecutiveDashboard() {
       <div className="glass-panel flex flex-col items-start gap-4 rounded-3xl p-8">
         <div className="flex items-center gap-2 text-semantic-rose">
           <AlertTriangle className="h-5 w-5" />
-          <h2 className="font-display text-lg font-semibold">Dashboard API Unavailable</h2>
+          <h2 className="font-display text-lg font-semibold">Dashboard Unavailable</h2>
         </div>
         <p className="text-sm text-[var(--text-secondary)]">
-          Could not fetch live analytics from FastAPI: <span className="font-mono">{error}</span>
+          Could not load live analytics right now. Please try again in a moment.
         </p>
         <button
           type="button"
@@ -252,7 +252,7 @@ export function ExecutiveDashboard() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="sunset">SQL-Verified Live Analytics</Badge>
+            <Badge variant="sunset">Live Store Analytics</Badge>
             <Badge variant="amber">Synthetic Demo Dataset</Badge>
           </div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
@@ -512,12 +512,12 @@ export function ExecutiveDashboard() {
           {/* Honest provenance / cost-basis footer strip */}
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)]/60 px-4 py-2.5 text-[11px] text-[var(--text-secondary)]">
             <span>
-              Elevated-risk rule proxy (COD + ≥30% discount or slim fit):{" "}
+              Higher-risk orders (COD + big discount or slim fit):{" "}
               <strong className="font-mono text-[var(--text-primary)]">
                 {curr.high_risk_proxy_items.toLocaleString("en-IN")} items (
                 {curr.high_risk_proxy_pct}%)
               </strong>{" "}
-              — use Risk Prediction for calibrated ML + SHAP scoring.
+              — open Risk Prediction to check any specific order.
             </span>
             <span className="font-mono">
               Actual-recorded cost basis: {curr.actual_cost_basis_pct}% · Salvaged:{" "}

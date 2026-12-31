@@ -91,7 +91,7 @@ const CAPABILITIES = [
 const DATASET_PROOF = [
   { value: "60,000", label: "Synthetic Orders", sub: "18 months (Jul 2025 – Dec 2026)" },
   { value: "27.99%", label: "Item Return Rate", sub: "21,127 / 75,486 delivered items" },
-  { value: "20", label: "Normalized Tables", sub: "PostgreSQL & SQLite Alembic schema" },
+  { value: "20", label: "Connected Data Tables", sub: "Structured relational data model" },
   { value: "0", label: "Integrity Violations", sub: "Verified across 7 automated checks" },
 ];
 
@@ -239,16 +239,16 @@ export function LandingSections() {
               Step inside the FitGuard AI workspace.
             </h2>
             <p className="mx-auto max-w-xl text-sm text-[var(--text-secondary)]">
-              Explore the 5-group workspace shell now, inspect live API health in System Status, or
-              review the architecture and dataset methodology.
+              Explore Return Intelligence, AI Fit Recommendations, Root Cause Analysis, and more—no
+              account required.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <ButtonLink href="/app" variant="primary" size="lg">
-                Open Workspace Shell
+                Open Dashboard
                 <ArrowRight className="h-4 w-4" />
               </ButtonLink>
               <ButtonLink href="/system" variant="glass" size="lg">
-                Check Live API Status
+                System Status
               </ButtonLink>
             </div>
           </div>

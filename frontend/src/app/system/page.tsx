@@ -13,14 +13,14 @@ export default function SystemStatusPage() {
         <div className="space-y-3">
           <Badge variant="sunset">
             <ShieldCheck className="h-3.5 w-3.5" />
-            Live Diagnostics
+            Platform Health
           </Badge>
           <h1 className="font-display text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-            System &amp; API Connectivity
+            System Status
           </h1>
           <p className="max-w-2xl text-sm text-[var(--text-secondary)]">
-            Real-time health probe against the FastAPI backend (`/api/v1/health`) and live module
-            readiness registry (`/api/v1/meta`).
+            Real-time availability across FitGuard AI services, data storage, and core platform
+            modules.
           </p>
         </div>
 

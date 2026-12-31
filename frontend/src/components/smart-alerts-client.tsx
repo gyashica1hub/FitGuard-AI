@@ -75,14 +75,14 @@ export function SmartAlertsClient() {
         <div className="space-y-1.5">
           <Badge variant="sunset">
             <Bell className="h-3.5 w-3.5" />
-            Automated Anomaly Monitoring
+            Automatic Issue Alerts
           </Badge>
           <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
             Smart <span className="text-sunset-gradient">Alert Centre</span>
           </h1>
-          <p className="text-xs text-[var(--text-secondary)]">
-            Persisted statistically verified alerts comparing Rolling Z-Score, IQR, and Isolation
-            Forest with minimum volume guardrails (n ≥ 30).
+          <p className="max-w-2xl text-xs text-[var(--text-secondary)]">
+            Automatically spots sudden jumps in returns across warehouses, brands, and couriers so
+            teams can act early — ignoring small low-order noise.
           </p>
         </div>
 
@@ -93,40 +93,41 @@ export function SmartAlertsClient() {
           className="sunset-beam-cta inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold hover:brightness-110 disabled:opacity-60"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${scanning ? "animate-spin" : ""}`} />
-          {scanning ? "Scanning…" : "Run Fresh Scan"}
+          {scanning ? "Scanning…" : "Check for New Alerts"}
         </button>
       </div>
 
       {bench && (
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="glass-panel rounded-2xl p-4">
-            <p className="text-[11px] text-[var(--text-secondary)]">Days Evaluated</p>
+            <p className="text-[11px] text-[var(--text-secondary)]">Days Checked</p>
             <p className="mt-1 font-mono text-2xl font-bold text-[var(--text-primary)]">
               {bench.days_evaluated}
             </p>
+            <p className="text-[10px] text-[var(--text-secondary)]">Daily return monitoring</p>
           </div>
           <div className="glass-panel rounded-2xl p-4">
-            <p className="text-[11px] text-[var(--text-secondary)]">Rolling Z-Score Flags</p>
+            <p className="text-[11px] text-[var(--text-secondary)]">Sudden Jump Days</p>
             <p className="mt-1 font-mono text-2xl font-bold text-[var(--accent-primary)]">
               {bench.z_score_flags}
             </p>
-            <p className="text-[10px] text-[var(--text-secondary)]">28-day window, z ≥ 2.5</p>
+            <p className="text-[10px] text-[var(--text-secondary)]">Way above recent normal</p>
           </div>
           <div className="glass-panel rounded-2xl p-4">
-            <p className="text-[11px] text-[var(--text-secondary)]">IQR Fence Flags</p>
+            <p className="text-[11px] text-[var(--text-secondary)]">Extreme Spike Days</p>
             <p className="mt-1 font-mono text-2xl font-bold text-semantic-amber">
               {bench.iqr_flags}
             </p>
             <p className="text-[10px] text-[var(--text-secondary)]">
-              Upper fence: {bench.iqr_upper_fence_pct ?? "—"}%
+              Above {bench.iqr_upper_fence_pct ?? "—"}% return rate
             </p>
           </div>
           <div className="glass-panel rounded-2xl p-4">
-            <p className="text-[11px] text-[var(--text-secondary)]">Isolation Forest Flags</p>
+            <p className="text-[11px] text-[var(--text-secondary)]">Unusual Pattern Days</p>
             <p className="mt-1 font-mono text-2xl font-bold text-semantic-rose">
               {bench.iforest_flags}
             </p>
-            <p className="text-[10px] text-[var(--text-secondary)]">Multivariate (5% contam.)</p>
+            <p className="text-[10px] text-[var(--text-secondary)]">Combined order anomalies</p>
           </div>
         </section>
       )}
@@ -144,13 +145,13 @@ export function SmartAlertsClient() {
 
       <div className="flex flex-wrap gap-3">
         <CustomSelect
-          ariaLabel="Filter alert severity"
+          ariaLabel="Filter alert priority"
           value={severity}
           onChange={setSeverity}
           className="min-w-[150px]"
           triggerClassName="bg-[var(--surface-card)]"
           options={[
-            { value: "", label: "All Severities" },
+            { value: "", label: "All Priorities" },
             { value: "critical", label: "Critical" },
             { value: "high", label: "High" },
             { value: "medium", label: "Medium" },
@@ -173,8 +174,8 @@ export function SmartAlertsClient() {
       <div className="space-y-4">
         {(data?.alerts ?? []).length === 0 ? (
           <div className="glass-panel rounded-3xl p-8 text-center text-xs text-[var(--text-secondary)]">
-            No alerts match this filter. Click <strong>Run Fresh Scan</strong> to populate
-            statistically verified anomalies.
+            No alerts match this filter. Click <strong>Check for New Alerts</strong> to scan recent
+            orders.
           </div>
         ) : (
           (data?.alerts ?? []).map((a) => (
@@ -185,35 +186,37 @@ export function SmartAlertsClient() {
                     <Badge variant={severityVariant(a.severity)} className="uppercase">
                       {a.severity}
                     </Badge>
-                    <span className="font-mono text-[11px] text-[var(--accent-primary)]">
-                      {a.alert_code}
-                    </span>
-                    <span className="font-mono text-[11px] text-[var(--text-secondary)]">
-                      {a.segment_type} · Owner: {a.assigned_team}
+                    <span className="text-[11px] font-medium capitalize text-[var(--text-secondary)]">
+                      {a.segment_type.replaceAll("_", " ")} · Team: {a.assigned_team}
                     </span>
                   </div>
                   <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
-                    {a.segment_value}: {a.baseline_value}% → {a.current_value}% return rate
+                    {a.segment_value}: returns jumped from {a.baseline_value}% to {a.current_value}%
                   </h2>
                 </div>
 
                 <CustomSelect
-                  ariaLabel={`Status for ${a.alert_code}`}
+                  ariaLabel={`Status for ${a.segment_value}`}
                   value={a.status}
                   onChange={(val) => void handleStatusChange(a.id, val as SmartAlertItem["status"])}
                   className="min-w-[150px]"
-                  triggerClassName="py-1.5 font-mono"
+                  triggerClassName="py-1.5 capitalize"
                   options={STATUS_OPTIONS.map((s) => ({ value: s, label: s }))}
                 />
               </div>
 
-              <p className="text-xs text-[var(--text-secondary)]">
-                <strong className="text-semantic-emerald">Recommended action:</strong>{" "}
+              <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                <strong className="text-semantic-emerald">What to do next:</strong>{" "}
                 {a.recommended_action}
               </p>
 
-              <p className="font-mono text-[11px] text-[var(--text-secondary)]">
-                Sample n={a.sample_size} · z-score={a.z_score ?? "—"}
+              <p
+                className="text-[11px] text-[var(--text-secondary)]"
+                title={`z-score: ${a.z_score ?? "—"}`}
+              >
+                Based on{" "}
+                <strong className="font-mono">{a.sample_size.toLocaleString("en-IN")}</strong>{" "}
+                orders
               </p>
             </article>
           ))

@@ -14,18 +14,12 @@ const ROLES = [
 ];
 
 const STACK = [
-  {
-    layer: "Frontend",
-    value: "Next.js 15 · React 19 · TypeScript · Tailwind · Framer Motion · R3F",
-  },
-  { layer: "Backend", value: "Python 3.11 · FastAPI · Pydantic v2 · SQLAlchemy 2.0 · Alembic" },
-  { layer: "Database", value: "PostgreSQL (Prod/Docker) & SQLite (Zero-setup Dev) · 20 Tables" },
-  { layer: "ML & Stats", value: "Scikit-learn · XGBoost · SHAP · SciPy · Statsmodels · Pandas" },
-  { layer: "AI Copilot", value: "Typed Tool-Calling + sqlglot AST Validator + Read-Only DB Role" },
-  {
-    layer: "Quality & CI",
-    value: "Pytest · Ruff · ESLint · Prettier · TypeScript · GitHub Actions",
-  },
+  { layer: "Experience", value: "Interactive web dashboards & responsive light/dark workspace" },
+  { layer: "Analytics", value: "Automated KPI monitoring, root cause analysis & trend tracking" },
+  { layer: "Data", value: "Structured relational database supporting custom CSV uploads" },
+  { layer: "Intelligence", value: "Return risk scoring, size & fit guidance & review insights" },
+  { layer: "Assistant", value: "Natural-language business Q&A backed by verified data only" },
+  { layer: "Security", value: "Role-based team access, audit history & read-only demo mode" },
 ];
 
 export default function AboutPage() {

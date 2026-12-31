@@ -99,7 +99,7 @@ export function CustomSelect({
           role="listbox"
           aria-label={ariaLabel}
           className={cn(
-            "absolute left-0 right-0 z-50 mt-1.5 max-h-60 min-w-[160px] overflow-y-auto rounded-xl border border-[var(--border-glass)] bg-[var(--surface-elevated)] p-1 shadow-[0_18px_45px_rgba(0,0,0,0.28)] backdrop-blur-xl",
+            "absolute left-0 right-0 z-50 mt-1.5 max-h-60 min-w-[160px] overflow-y-auto rounded-xl border border-[var(--border-glass)] bg-[var(--surface-card)] p-1 shadow-[0_18px_45px_rgba(0,0,0,0.22)]",
             menuClassName
           )}
         >

@@ -185,18 +185,18 @@ export function LandingHero() {
           className="glass-panel mt-14 w-full max-w-xl rounded-3xl p-5 text-left sm:p-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3.5">
-            <span className="font-mono text-[11px] text-[var(--text-secondary)]">
-              ILLUSTRATIVE SCENARIO · SYNTHETIC DATA (SC-01)
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
+              Demo Example · Sample Data
             </span>
             {protectedMode ? (
               <Badge variant="emerald">
                 <CheckCircle2 className="h-3 w-3" />
-                Fit Intervention Active
+                Size Guidance Active
               </Badge>
             ) : (
               <Badge variant="rose">
                 <ShieldAlert className="h-3 w-3" />
-                High Size-Return Signal
+                High Return Risk
               </Badge>
             )}
           </div>
@@ -207,14 +207,14 @@ export function LandingHero() {
                 UrbanSutra Tailored Cotton Kurta
               </p>
               <p className="text-xs text-[var(--text-secondary)]">
-                Slim Fit · Batch <span className="font-mono">B-2026-Q4</span> ·{" "}
+                Slim Fit ·{" "}
                 {protectedMode ? (
                   <span className="font-medium text-semantic-emerald">
-                    Suggested Size L (chart drift flagged)
+                    Suggested Size L (better fit)
                   </span>
                 ) : (
                   <span className="font-medium text-[var(--accent-primary)]">
-                    Selected Size M (runs ~1 size small)
+                    Selected Size M (runs small)
                   </span>
                 )}
               </p>
@@ -222,8 +222,8 @@ export function LandingHero() {
 
             <div className="shrink-0 text-left sm:text-right">
               <p className="font-mono text-xl font-bold text-[var(--text-primary)]">₹2,199</p>
-              <p className="font-mono text-[11px] text-[var(--text-secondary)]">
-                {protectedMode ? "Guided pre-purchase nudge" : "Risk driver: Size too small"}
+              <p className="text-[11px] text-[var(--text-secondary)]">
+                {protectedMode ? "Helpful tip before checkout" : "Common issue: Too tight"}
               </p>
             </div>
           </div>
@@ -231,19 +231,17 @@ export function LandingHero() {
           <div className="mt-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)]/70 p-3.5 text-xs leading-relaxed text-[var(--text-secondary)]">
             {protectedMode ? (
               <>
-                <span className="font-semibold text-semantic-emerald">Recommended action:</span>{" "}
-                Display brand-specific fit guidance (&ldquo;Slim batch runs tight—consider sizing up
-                to L&rdquo;) and schedule QA measurement audit before blocking any orders.
+                <span className="font-semibold text-semantic-emerald">How FitGuard helps:</span>{" "}
+                Show a friendly tip (&ldquo;Runs slightly tight — try Size L&rdquo;) before checkout
+                and double-check the size chart with the supplier.
               </>
             ) : (
               <>
-                <span className="font-semibold text-[var(--accent-primary)]">
-                  Observed in demo dataset:
-                </span>{" "}
-                Slim-fit Kurtas &amp; Trousers (sizes M/L) shifted from{" "}
-                <span className="font-mono text-[var(--text-primary)]">30.06%</span> to{" "}
-                <span className="font-mono text-[var(--text-primary)]">54.79%</span> return rate
-                post-Nov 2026 (<span className="font-mono">z = 12.54</span>).
+                <span className="font-semibold text-[var(--accent-primary)]">What happened:</span>{" "}
+                Returns on Slim-fit Kurtas &amp; Trousers (sizes M &amp; L) jumped from{" "}
+                <span className="font-mono text-[var(--text-primary)]">30%</span> to{" "}
+                <span className="font-mono text-[var(--text-primary)]">55%</span> after Nov 2026
+                because buyers found them too tight.
               </>
             )}
           </div>

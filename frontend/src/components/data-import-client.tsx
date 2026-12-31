@@ -246,15 +246,15 @@ export function DataImportClient() {
               <UploadCloud className="h-3.5 w-3.5" />
               Bring Your Own Retailer Data
             </Badge>
-            <Badge variant="emerald">Tagged as user_upload</Badge>
+            <Badge variant="emerald">Kept Separate from Demo Data</Badge>
           </div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
             Custom Brand &amp; <span className="text-sunset-gradient">CSV Importer</span>
           </h1>
           <p className="max-w-2xl text-xs text-[var(--text-secondary)]">
             Upload any Shopify, Flipkart, Meesho, or custom orders CSV—even with different column
-            names—using the built-in smart column mapper. Strictly isolated from demo data via{" "}
-            <span className="font-mono">data_source</span>.
+            names—using the built-in smart column mapper. Your uploads stay clearly labeled and
+            separate from demo data.
           </p>
         </div>
 
@@ -304,7 +304,7 @@ export function DataImportClient() {
       )}
 
       {/* Source Shopping App / Channel selector */}
-      <section className="glass-panel flex flex-wrap items-center justify-between gap-4 rounded-2xl p-4 sm:p-5">
+      <section className="glass-panel relative z-30 flex flex-wrap items-center justify-between gap-4 rounded-2xl p-4 sm:p-5">
         <div className="space-y-0.5">
           <p className="text-xs font-semibold text-[var(--text-primary)]">
             Source Shopping App / Export Channel
@@ -499,7 +499,7 @@ export function DataImportClient() {
                 variant={b.data_source === "user_upload" ? "emerald" : "neutral"}
                 className="px-3 py-1 text-xs"
               >
-                {b.name} · {b.data_source}
+                {b.name} · {b.data_source === "user_upload" ? "Uploaded" : "Demo Data"}
               </Badge>
             ))}
           </div>

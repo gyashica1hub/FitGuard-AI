@@ -1,9 +1,9 @@
 "use client";
 
-import { Menu, Sparkles, X } from "lucide-react";
+import { LogOut, Menu, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { BrandLogo } from "@/components/brand-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -21,6 +21,28 @@ const NAV_LINKS = [
 export function PublicNavbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [signedInUser, setSignedInUser] = useState<string | null>(null);
+
+  useEffect(() => {
+    const token = window.localStorage.getItem("fitguard_token");
+    const rawUser = window.localStorage.getItem("fitguard_user");
+    if (!token) {
+      setSignedInUser(null);
+      return;
+    }
+    try {
+      const parsed = rawUser ? (JSON.parse(rawUser) as { full_name?: string }) : null;
+      setSignedInUser(parsed?.full_name || "Account");
+    } catch {
+      setSignedInUser("Account");
+    }
+  }, [pathname]);
+
+  const handleSignOut = () => {
+    window.localStorage.removeItem("fitguard_token");
+    window.localStorage.removeItem("fitguard_user");
+    setSignedInUser(null);
+  };
 
   return (
     <header className="sticky top-0 z-40 px-4 pt-4 sm:px-6">
@@ -54,13 +76,32 @@ export function PublicNavbar() {
 
         <div className="hidden items-center gap-2.5 sm:flex">
           <ThemeToggle />
-          <ButtonLink href="/login" variant="glass" size="sm">
-            Sign in
-          </ButtonLink>
-          <ButtonLink href="/app/demo" variant="primary" size="sm">
-            <Sparkles className="h-3.5 w-3.5" />
-            Live Demo
-          </ButtonLink>
+          {signedInUser ? (
+            <>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                title={`Signed in as ${signedInUser}`}
+                className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition hover:border-semantic-rose/50 hover:text-semantic-rose"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Sign out
+              </button>
+              <ButtonLink href="/app" variant="primary" size="sm">
+                Dashboard
+              </ButtonLink>
+            </>
+          ) : (
+            <>
+              <ButtonLink href="/login" variant="glass" size="sm">
+                Sign in
+              </ButtonLink>
+              <ButtonLink href="/app/demo" variant="primary" size="sm">
+                <Sparkles className="h-3.5 w-3.5" />
+                Live Demo
+              </ButtonLink>
+            </>
+          )}
         </div>
 
         <div className="flex items-center gap-2 sm:hidden">
@@ -91,13 +132,34 @@ export function PublicNavbar() {
             ))}
           </div>
           <div className="mt-4 flex flex-col gap-2 border-t border-[var(--border-subtle)] pt-4">
-            <ButtonLink href="/login" variant="glass" size="md">
-              Sign in
-            </ButtonLink>
-            <ButtonLink href="/app" variant="primary" size="md">
-              <Sparkles className="h-3.5 w-3.5" />
-              Live Demo
-            </ButtonLink>
+            {signedInUser ? (
+              <>
+                <ButtonLink href="/app" variant="primary" size="md">
+                  Dashboard ({signedInUser})
+                </ButtonLink>
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleSignOut();
+                    setOpen(false);
+                  }}
+                  className="glass-pill inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium text-[var(--text-secondary)]"
+                >
+                  <LogOut className="h-4 w-4" />
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <>
+                <ButtonLink href="/login" variant="glass" size="md">
+                  Sign in
+                </ButtonLink>
+                <ButtonLink href="/app/demo" variant="primary" size="md">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Live Demo
+                </ButtonLink>
+              </>
+            )}
           </div>
         </div>
       )}

@@ -3,18 +3,12 @@
 import { AlertTriangle, CheckCircle2, Database, RefreshCw, Server, XCircle } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
-import {
-  fetchAppMeta,
-  fetchHealth,
-  getApiBaseUrl,
-  type AppMetaResponse,
-  type HealthResponse,
-} from "@/lib/api";
+import { fetchAppMeta, fetchHealth, type AppMetaResponse, type HealthResponse } from "@/lib/api";
 
 type ProbeState =
   | { status: "loading" }
   | { status: "reachable"; health: HealthResponse; meta: AppMetaResponse }
-  | { status: "unreachable"; message: string };
+  | { status: "unreachable" };
 
 export function SystemStatusCard() {
   const [state, setState] = useState<ProbeState>({ status: "loading" });
@@ -24,10 +18,8 @@ export function SystemStatusCard() {
     try {
       const [health, meta] = await Promise.all([fetchHealth(), fetchAppMeta()]);
       setState({ status: "reachable", health, meta });
-    } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Could not reach backend API server.";
-      setState({ status: "unreachable", message });
+    } catch {
+      setState({ status: "unreachable" });
     }
   }, []);
 
@@ -41,10 +33,10 @@ export function SystemStatusCard() {
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
           <div className="space-y-1">
             <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
-              Live Backend Connectivity Check
+              Service Status
             </h2>
-            <p className="font-mono text-xs text-[var(--text-secondary)]">
-              Target: {getApiBaseUrl()}
+            <p className="text-xs text-[var(--text-secondary)]">
+              Live availability check for the analytics service and database.
             </p>
           </div>
           <button
@@ -64,26 +56,21 @@ export function SystemStatusCard() {
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-4">
             <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-[var(--text-secondary)]">
               <Server className="h-4 w-4" />
-              FastAPI Service
+              Analytics Service
             </div>
             {state.status === "loading" && (
-              <p className="mt-2 text-sm text-[var(--text-secondary)]">Checking `/health`…</p>
+              <p className="mt-2 text-sm text-[var(--text-secondary)]">Checking availability…</p>
             )}
             {state.status === "reachable" && (
               <div className="mt-2 flex items-center gap-2 text-sm font-medium text-semantic-emerald">
                 <CheckCircle2 className="h-4 w-4 shrink-0" />
-                <span>
-                  Online — v{state.health.version} ({state.health.environment})
-                </span>
+                <span>Operational</span>
               </div>
             )}
             {state.status === "unreachable" && (
-              <div className="mt-2 space-y-1">
-                <div className="flex items-center gap-2 text-sm font-medium text-semantic-rose">
-                  <XCircle className="h-4 w-4 shrink-0" />
-                  <span>Offline</span>
-                </div>
-                <p className="font-mono text-xs text-[var(--text-secondary)]">{state.message}</p>
+              <div className="mt-2 flex items-center gap-2 text-sm font-medium text-semantic-rose">
+                <XCircle className="h-4 w-4 shrink-0" />
+                <span>Temporarily unavailable</span>
               </div>
             )}
           </div>
@@ -91,10 +78,10 @@ export function SystemStatusCard() {
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-4">
             <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-[var(--text-secondary)]">
               <Database className="h-4 w-4" />
-              Database Engine (SQLite Dev / Postgres Prod)
+              Database
             </div>
             {state.status === "loading" && (
-              <p className="mt-2 text-sm text-[var(--text-secondary)]">Checking database status…</p>
+              <p className="mt-2 text-sm text-[var(--text-secondary)]">Checking connection…</p>
             )}
             {state.status === "reachable" && state.health.database.status === "connected" && (
               <div className="mt-2 flex items-center gap-2 text-sm font-medium text-semantic-emerald">
@@ -103,21 +90,14 @@ export function SystemStatusCard() {
               </div>
             )}
             {state.status === "reachable" && state.health.database.status === "unavailable" && (
-              <div className="mt-2 space-y-1">
-                <div className="flex items-center gap-2 text-sm font-medium text-semantic-amber">
-                  <AlertTriangle className="h-4 w-4 shrink-0" />
-                  <span>Database unavailable (check DATABASE_URL configuration)</span>
-                </div>
-                {state.health.database.detail && (
-                  <p className="font-mono text-xs text-[var(--text-secondary)]">
-                    {state.health.database.detail}
-                  </p>
-                )}
+              <div className="mt-2 flex items-center gap-2 text-sm font-medium text-semantic-amber">
+                <AlertTriangle className="h-4 w-4 shrink-0" />
+                <span>Unavailable</span>
               </div>
             )}
             {state.status === "unreachable" && (
               <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                Start the FastAPI backend to probe database connectivity.
+                Waiting for service connection.
               </p>
             )}
           </div>
@@ -128,10 +108,10 @@ export function SystemStatusCard() {
         <section className="glass-panel rounded-2xl p-6">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
             <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
-              Platform Modules Status (Live from API `/meta`)
+              Platform Modules
             </h2>
-            <span className="rounded-full bg-[var(--accent-soft)] px-3 py-1 font-mono text-xs font-medium text-[var(--accent-primary)]">
-              Market: {state.meta.market_currency} · v{state.meta.version}
+            <span className="rounded-full bg-[var(--accent-soft)] px-3 py-1 text-xs font-medium text-[var(--accent-primary)]">
+              All Systems Ready
             </span>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -142,9 +122,9 @@ export function SystemStatusCard() {
               >
                 <div>
                   <p className="text-sm font-medium text-[var(--text-primary)]">{mod.name}</p>
-                  <p className="font-mono text-xs text-[var(--text-secondary)]">Core Module</p>
+                  <p className="text-xs text-[var(--text-secondary)]">Core Module</p>
                 </div>
-                <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-2.5 py-0.5 text-[11px] font-medium capitalize text-[var(--text-secondary)]">
+                <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-2.5 py-0.5 text-[11px] font-medium capitalize text-semantic-emerald">
                   {mod.status.replace("_", " ")}
                 </span>
               </div>

@@ -202,7 +202,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="fitguard-stage flex min-h-screen">
       <aside
         className={cn(
-          "glass-panel sticky top-0 hidden h-screen shrink-0 flex-col border-y-0 border-l-0 transition-all duration-200 md:flex",
+          "glass-panel sticky top-0 hidden h-screen shrink-0 flex-col border-y-0 border-l-0 transition-all duration-200 md:flex print:hidden",
           collapsed ? "w-[74px]" : "w-64"
         )}
       >
@@ -268,7 +268,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="glass-pill sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-x-0 border-t-0 px-6">
+        <header className="glass-pill sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-x-0 border-t-0 px-6 print:hidden">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="md:hidden">
               <BrandLogo />
@@ -311,7 +311,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             <ThemeToggle />
           </div>
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 p-6 sm:p-8">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 p-6 sm:p-8 print:max-w-none print:p-0">
+          {children}
+        </main>
       </div>
     </div>
   );

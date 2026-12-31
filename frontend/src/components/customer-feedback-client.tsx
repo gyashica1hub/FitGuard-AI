@@ -82,16 +82,16 @@ export function CustomerFeedbackClient() {
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="sunset">
               <MessageSquareText className="h-3.5 w-3.5" />
-              Review Intelligence (NLP)
+              Customer Review Insights
             </Badge>
-            <Badge variant="amber">Synthetic Linked Reviews</Badge>
+            <Badge variant="amber">Sample Linked Reviews</Badge>
           </div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-            Customer Feedback <span className="text-sunset-gradient">&amp; Aspect NLP</span>
+            Customer <span className="text-sunset-gradient">Feedback &amp; Reviews</span>
           </h1>
-          <p className="text-xs text-[var(--text-secondary)]">
-            Sentiment breakdown, 10-aspect complaint classification, emerging Q4 complaint spikes,
-            and live TF-IDF classifier benchmarked on a chronological holdout split.
+          <p className="max-w-2xl text-xs text-[var(--text-secondary)]">
+            Groups thousands of buyer reviews automatically so teams instantly see the top
+            complaints (tight fit, color mismatch, late delivery) and spot new issues early.
           </p>
         </div>
 
@@ -133,30 +133,78 @@ export function CustomerFeedbackClient() {
         </div>
       </section>
 
-      {/* Brand sentiment + Emerging spikes */}
+      {/* Brand sentiment + Rising complaints */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="glass-panel rounded-3xl p-6">
-          <h2 className="mb-3 font-display text-base font-semibold text-[var(--text-primary)]">
-            Brand-Level Sentiment Distribution (%)
-          </h2>
-          <div className="h-64 w-full">
+        <section className="glass-panel flex flex-col rounded-3xl p-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-base font-semibold text-[var(--text-primary)]">
+                How Buyers Feel by Brand
+              </h2>
+              <p className="text-[11px] text-[var(--text-secondary)]">
+                Share of unhappy, neutral, and happy reviews
+              </p>
+            </div>
+            <div className="flex items-center gap-3 text-[11px] text-[var(--text-secondary)]">
+              <span className="inline-flex items-center gap-1">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#F43F8C]" /> Unhappy
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#F59E0B]" /> Neutral
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#10B981]" /> Happy
+              </span>
+            </div>
+          </div>
+
+          <div
+            className="w-full flex-1"
+            style={{
+              minHeight: `${Math.max(380, (overview?.brand_sentiment.length ?? 8) * 32)}px`,
+            }}
+          >
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={overview?.brand_sentiment ?? []} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(168,162,158,0.14)" />
-                <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 10, fill: "#9E9390" }} />
+              <BarChart
+                data={overview?.brand_sentiment ?? []}
+                layout="vertical"
+                margin={{ top: 4, right: 16, left: 4, bottom: 4 }}
+                barCategoryGap="24%"
+              >
+                <CartesianGrid
+                  horizontal={false}
+                  strokeDasharray="3 3"
+                  stroke="rgba(168,162,158,0.18)"
+                />
+                <XAxis
+                  type="number"
+                  domain={[0, 100]}
+                  ticks={[0, 25, 50, 75, 100]}
+                  allowDataOverflow
+                  tickFormatter={(v) => `${v}%`}
+                  tick={{ fontSize: 10, fill: "#7A6F6C" }}
+                  axisLine={false}
+                  tickLine={false}
+                />
                 <YAxis
                   type="category"
                   dataKey="brand_name"
-                  width={105}
-                  tick={{ fontSize: 10, fill: "#9E9390" }}
+                  width={122}
+                  interval={0}
+                  tick={{ fontSize: 11, fill: "#6B5E5B" }}
+                  axisLine={false}
+                  tickLine={false}
                 />
-                <Tooltip contentStyle={TOOLTIP_STYLE} />
-                <Bar dataKey="negative_pct" stackId="a" name="Negative %" fill="#F43F8C" />
-                <Bar dataKey="neutral_pct" stackId="a" name="Neutral %" fill="#F59E0B" />
+                <Tooltip
+                  contentStyle={TOOLTIP_STYLE}
+                  formatter={(val, name) => [`${Number(val ?? 0).toFixed(1)}%`, String(name ?? "")]}
+                />
+                <Bar dataKey="negative_pct" stackId="a" name="Unhappy" fill="#F43F8C" />
+                <Bar dataKey="neutral_pct" stackId="a" name="Neutral" fill="#F59E0B" />
                 <Bar
                   dataKey="positive_pct"
                   stackId="a"
-                  name="Positive %"
+                  name="Happy"
                   fill="#10B981"
                   radius={[0, 6, 6, 0]}
                 />
@@ -165,30 +213,35 @@ export function CustomerFeedbackClient() {
           </div>
         </section>
 
-        <section className="glass-panel space-y-3 rounded-3xl p-6">
-          <div className="flex items-center gap-2">
-            <TrendingUp className="h-4 w-4 text-[var(--accent-primary)]" />
-            <h2 className="font-display text-base font-semibold text-[var(--text-primary)]">
-              Emerging Complaint Spikes (Q4 vs Q3 2026)
-            </h2>
+        <section className="glass-panel flex flex-col gap-3 rounded-3xl p-6">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <TrendingUp className="h-4 w-4 text-[var(--accent-primary)]" />
+              <h2 className="font-display text-base font-semibold text-[var(--text-primary)]">
+                Complaints Rising Fastest
+              </h2>
+            </div>
+            <p className="text-[11px] text-[var(--text-secondary)]">
+              Oct–Dec vs Jul–Sep 2026 · Click any row to read buyer reviews
+            </p>
           </div>
-          <div className="space-y-2.5">
+          <div className="flex flex-1 flex-col justify-between gap-2.5">
             {(overview?.emerging_spikes ?? []).map((sp) => (
               <button
                 key={sp.aspect}
                 type="button"
                 onClick={() => setAspectFilter(sp.aspect)}
-                className="flex w-full items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)]/70 px-4 py-3 text-left transition hover:border-[var(--accent-primary)]/50"
+                className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)]/70 px-4 py-3 text-left transition hover:border-[var(--accent-primary)]/50"
               >
                 <div>
                   <p className="text-xs font-semibold text-[var(--text-primary)]">{sp.label}</p>
-                  <p className="font-mono text-[10px] text-[var(--text-secondary)]">
-                    {sp.baseline_share_pct}% → {sp.current_share_pct}% ({sp.current_count} reviews)
+                  <p className="text-[11px] text-[var(--text-secondary)]">
+                    {sp.baseline_share_pct}% → {sp.current_share_pct}% of reviews (
+                    {sp.current_count.toLocaleString("en-IN")} buyers)
                   </p>
                 </div>
-                <Badge variant={sp.delta_pp > 0 ? "rose" : "emerald"}>
-                  {sp.delta_pp > 0 ? "+" : ""}
-                  {sp.delta_pp} pp
+                <Badge variant={sp.delta_pp > 0 ? "rose" : "emerald"} className="shrink-0">
+                  {sp.delta_pp > 0 ? `Up ${sp.delta_pp}` : `Down ${Math.abs(sp.delta_pp)}`} pts
                 </Badge>
               </button>
             ))}
@@ -196,13 +249,18 @@ export function CustomerFeedbackClient() {
         </section>
       </div>
 
-      {/* Live classifier sandbox + NLP Evaluation */}
+      {/* Live review tester + Accuracy */}
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="glass-panel space-y-3 rounded-3xl p-6">
-          <h2 className="flex items-center gap-2 font-display text-base font-semibold text-[var(--text-primary)]">
-            <Sparkles className="h-4 w-4 text-[var(--accent-primary)]" />
-            Live Review Classifier (TF-IDF + Logistic Regression)
-          </h2>
+          <div className="space-y-0.5">
+            <h2 className="flex items-center gap-2 font-display text-base font-semibold text-[var(--text-primary)]">
+              <Sparkles className="h-4 w-4 text-[var(--accent-primary)]" />
+              Test Any Review
+            </h2>
+            <p className="text-[11px] text-[var(--text-secondary)]">
+              Paste a buyer comment to instantly see mood and complaint category.
+            </p>
+          </div>
           <textarea
             rows={3}
             value={sampleText}
@@ -235,9 +293,14 @@ export function CustomerFeedbackClient() {
         </section>
 
         <section className="glass-panel space-y-3 rounded-3xl p-6">
-          <h2 className="font-display text-base font-semibold text-[var(--text-primary)]">
-            NLP Holdout Evaluation ({evalReport?.split_strategy})
-          </h2>
+          <div className="space-y-0.5">
+            <h2 className="font-display text-base font-semibold text-[var(--text-primary)]">
+              How Accurate Is Review Sorting?
+            </h2>
+            <p className="text-[11px] text-[var(--text-secondary)]">
+              Checked fairly on newer reviews the sorter had never seen before.
+            </p>
+          </div>
           {evalReport && (
             <>
               <div className="overflow-x-auto">

@@ -9,7 +9,7 @@ const STAGES = [
   {
     idx: "01",
     title: "Data Provenance & Ingestion",
-    desc: "Order, shipment, return, size-chart, and review records live in a normalized 20-table schema with strict `data_source` tags separating real public reference sets from reproducible synthetic operations data.",
+    desc: "Order, shipment, return, size-chart, and review records are organized cleanly with clear source labels separating real public reference sets from demo operations data.",
   },
   {
     idx: "02",
