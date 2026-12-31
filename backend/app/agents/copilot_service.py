@@ -308,7 +308,7 @@ def answer_business_question(db: Session, question: str) -> dict[str, Any]:
                         COUNT(*) AS returned_items,
                         ROUND(SUM(net_return_economic_loss), 2) AS net_loss_inr
                     FROM vw_copilot_orders
-                    WHERE order_status = 'delivered' AND is_returned = 1 AND is_avoidable = 1
+                    WHERE order_status = 'delivered' AND is_returned = 1 AND is_avoidable = TRUE
                     GROUP BY return_reason_name, reason_group
                     ORDER BY returned_items DESC
                     LIMIT 5
@@ -328,7 +328,7 @@ def answer_business_question(db: Session, question: str) -> dict[str, Any]:
             ),
             "supporting_data": [dict(r) for r in rows],
             "period": "Full 18-month dataset (2025-07-02 to 2026-12-28)",
-            "evidence_source": "vw_copilot_orders (is_avoidable = 1)",
+            "evidence_source": "vw_copilot_orders (is_avoidable = TRUE)",
             "recommended_action": (
                 "Combine FitGuard size recommendations (size/fit drivers) with carrier SLA "
                 "rebalancing and listing imagery audits."

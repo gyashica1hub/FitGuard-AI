@@ -218,10 +218,10 @@ def seed_extra_brands(orders_per_brand: int = 300) -> None:
 
             start_dt = date(2026, 7, 1)
             span_days = 180
+            brand_orders: list[tuple[Order, Product, ProductVariant, date, float, float, int]] = []
             for n in range(orders_per_brand):
                 prod, pv = rng.choice(brand_variants)
                 cust = rng.choice(customers)
-                wh = rng.choice(warehouses)
                 order_dt = start_dt + timedelta(days=rng.randint(0, span_days))
                 payment = rng.choices(["COD", "UPI", "CARD", "WALLET"], weights=[42, 34, 16, 8])[0]
                 channel = rng.choice(spec["channels"])
@@ -244,9 +244,16 @@ def seed_extra_brands(orders_per_brand: int = 300) -> None:
                     data_source="synthetic",
                 )
                 db.add(order)
-                db.flush()
                 orders_added += 1
+                brand_orders.append((order, prod, pv, order_dt, price, disc_amt, disc_pct))
 
+            # Single flush for all orders in this brand (avoids 300 TLS round-trips!)
+            db.flush()
+
+            brand_items: list[tuple[OrderItem, Product, ProductVariant, date, str, float, int]] = []
+            shipments_to_add: list[Shipment] = []
+            for order, prod, pv, order_dt, price, disc_amt, disc_pct in brand_orders:
+                wh = rng.choice(warehouses)
                 oi = OrderItem(
                     order_id=order.id,
                     variant_id=pv.id,
@@ -262,11 +269,9 @@ def seed_extra_brands(orders_per_brand: int = 300) -> None:
                     cost_basis="estimated_assumption",
                 )
                 db.add(oi)
-                db.flush()
-
                 delay = rng.choices([0, 1, 2, 3], weights=[72, 14, 9, 5])[0]
                 deliv_dt = order_dt + timedelta(days=4 + delay)
-                db.add(
+                shipments_to_add.append(
                     Shipment(
                         order_id=order.id,
                         warehouse_id=wh.id,
@@ -280,7 +285,15 @@ def seed_extra_brands(orders_per_brand: int = 300) -> None:
                         delivery_status="delayed" if delay > 0 else "delivered",
                     )
                 )
+                brand_items.append((oi, prod, pv, deliv_dt, order.payment_method, price, delay))
 
+            db.add_all(shipments_to_add)
+            # Single flush for all order items + shipments in this brand
+            db.flush()
+
+            returns_to_add: list[ReturnRecord] = []
+            reviews_to_add: list[Review] = []
+            for oi, prod, pv, deliv_dt, payment, price, delay in brand_items:
                 cod_bump = 0.06 if payment == "COD" else 0.0
                 ret_prob = min(0.65, spec["return_prob"] + cod_bump + (0.08 if delay >= 2 else 0.0))
                 is_ret = rng.random() < ret_prob
@@ -298,7 +311,7 @@ def seed_extra_brands(orders_per_brand: int = 300) -> None:
                     rec = {"resaleable": 0.90, "refurbish": 0.58, "damaged": 0.20, "unsellable": 0}[
                         qc
                     ]
-                    db.add(
+                    returns_to_add.append(
                         ReturnRecord(
                             order_item_id=oi.id,
                             reason_id=rr.id,
@@ -337,11 +350,11 @@ def seed_extra_brands(orders_per_brand: int = 300) -> None:
                             else "value_for_money"
                         )
                     )
-                    db.add(
+                    reviews_to_add.append(
                         Review(
                             order_item_id=oi.id,
                             product_id=prod.id,
-                            customer_id=cust.id,
+                            customer_id=rng.choice(customers).id,
                             rating=rating,
                             title="Sizing feedback" if rating <= 2 else "Satisfied purchase",
                             review_text=(
@@ -355,6 +368,9 @@ def seed_extra_brands(orders_per_brand: int = 300) -> None:
                             data_source="synthetic",
                         )
                     )
+
+            db.add_all(returns_to_add)
+            db.add_all(reviews_to_add)
 
         db.commit()
         total_brands = int(db.execute(select(func.count(Brand.id))).scalar_one())

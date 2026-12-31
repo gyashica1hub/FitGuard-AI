@@ -458,7 +458,7 @@ def validate_fit_strategies(engine: Engine) -> dict[str, Any]:
                     JOIN products p ON p.id = pv.product_id
                     JOIN customer_measurements cm ON cm.customer_id = o.customer_id
                     WHERE r.fit_feedback IN ('too_small', 'too_large')
-                      AND cm.consent_granted = 1
+                      AND cm.consent_granted = TRUE
                     LIMIT 1200
                     """
                 )

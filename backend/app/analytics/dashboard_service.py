@@ -237,7 +237,7 @@ def _compute_period_metrics(
                         CASE
                             WHEN v.order_status = 'delivered'
                              AND v.is_returned = 1
-                             AND v.is_avoidable = 1
+                             AND v.is_avoidable = TRUE
                             THEN 1 ELSE 0
                         END
                     ) AS avoidable_returns,

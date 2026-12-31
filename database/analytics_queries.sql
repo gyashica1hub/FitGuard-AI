@@ -10,7 +10,7 @@ WITH brand_metrics AS (
         brand_name,
         COUNT(*) AS delivered_items,
         SUM(is_returned) AS returned_items,
-        SUM(CASE WHEN is_returned = 1 AND is_avoidable = 1 THEN 1 ELSE 0 END) AS avoidable_returns,
+        SUM(CASE WHEN is_returned = 1 AND is_avoidable = TRUE THEN 1 ELSE 0 END) AS avoidable_returns,
         ROUND(SUM(line_revenue), 2) AS delivered_revenue,
         ROUND(SUM(net_return_economic_loss), 2) AS net_economic_loss
     FROM vw_order_unit_economics
