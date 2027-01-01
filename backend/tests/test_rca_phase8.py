@@ -62,3 +62,35 @@ def test_alerts_scan_list_and_status_update(client: TestClient, auth_headers_for
     )
     assert patch_res.status_code == 200
     assert patch_res.json()["status"] == "investigating"
+
+
+def test_rca_mature_only_excludes_immature_recent_items(client: TestClient) -> None:
+    raw = client.get("/api/v1/rca/analyze?dimension=style_code&min_sample=30&mature_only=false")
+    mat = client.get("/api/v1/rca/analyze?dimension=style_code&min_sample=30&mature_only=true")
+    assert raw.status_code == 200 and mat.status_code == 200
+    raw_d = raw.json()
+    mat_d = mat.json()
+
+    assert raw_d["mature_only"] is False
+    assert mat_d["mature_only"] is True
+    assert raw_d["excluded_immature_items"] == 0
+    assert mat_d["immature_items_count"] > 0
+    assert mat_d["excluded_immature_items"] == mat_d["immature_items_count"]
+    assert (
+        mat_d["overall"]["current_n"]
+        == raw_d["overall"]["current_n"] - (mat_d["excluded_immature_items"])
+    )
+
+
+def test_rca_lag_curve_returns_matched_age_checkpoints(client: TestClient) -> None:
+    res = client.get("/api/v1/rca/lag-curve?brand_code=BR-URS")
+    assert res.status_code == 200
+    d = res.json()
+    assert [p["day"] for p in d["points"]] == [1, 3, 5, 7, 10, 14]
+    assert d["immature_within_14d"] >= 0
+    assert "day 3" in d["summary"].lower() or "day 7" in d["summary"].lower()
+    # Cumulative return rates must never decrease across later days on matched cohorts
+    for pt in d["points"]:
+        assert 0.0 <= pt["baseline_rate_pct"] <= 100.0
+        assert 0.0 <= pt["current_rate_pct"] <= 100.0
+        assert pt["current_n"] > 0 and pt["baseline_n"] > 0

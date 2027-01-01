@@ -11,6 +11,7 @@ from app.analytics.anomaly_engine import list_alerts, run_alert_scan
 from app.analytics.rca_engine import (
     analyze_root_causes,
     compute_mix_rate_decomposition,
+    compute_return_lag_curve,
     drilldown_segment_evidence,
 )
 from app.core.security import log_audit_event, require_roles
@@ -34,6 +35,7 @@ def rca_analyze(
     dimension: str = Query(default="style_code"),
     min_sample: int = Query(default=30, ge=10, le=500),
     brand_code: str | None = Query(default=None),
+    mature_only: bool = Query(default=False),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     return analyze_root_causes(
@@ -45,6 +47,29 @@ def rca_analyze(
         dimension=dimension,
         min_sample=min_sample,
         brand_code=brand_code or None,
+        mature_only=mature_only,
+    )
+
+
+@rca_router.get(
+    "/lag-curve",
+    summary="Return velocity lag curve (D+1 to D+14) correcting for right-censoring bias",
+)
+def rca_lag_curve(
+    baseline_start: date = Query(default=date(2026, 7, 1)),
+    baseline_end: date = Query(default=date(2026, 9, 30)),
+    current_start: date = Query(default=date(2026, 10, 1)),
+    current_end: date = Query(default=date(2026, 12, 28)),
+    brand_code: str | None = Query(default="ALL"),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    return compute_return_lag_curve(
+        db.connection(),
+        baseline_start=baseline_start,
+        baseline_end=baseline_end,
+        current_start=current_start,
+        current_end=current_end,
+        brand_code=None if not brand_code or brand_code == "ALL" else brand_code,
     )
 
 

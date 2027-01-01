@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import math
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 from sqlalchemy import text
@@ -55,6 +55,35 @@ def two_proportion_z_test(k1: int, n1: int, k2: int, n2: int) -> tuple[float, fl
     return round(z, 3), round(p_val, 6)
 
 
+def _build_maturity_clause(
+    conn: Connection,
+    as_of_date: date,
+    params: dict[str, Any],
+) -> tuple[str, str]:
+    """Build portable SQL filter keeping only items past their category return window."""
+    win_rows = (
+        conn.execute(
+            text("SELECT DISTINCT return_window_days FROM categories ORDER BY return_window_days")
+        )
+        .scalars()
+        .all()
+    )
+    windows = [int(w) for w in win_rows if w is not None] or [14]
+    parts = []
+    for idx, w in enumerate(windows):
+        cutoff_key = f"mat_cutoff_{idx}"
+        win_key = f"mat_win_{idx}"
+        params[cutoff_key] = (as_of_date - timedelta(days=w)).isoformat()
+        params[win_key] = w
+        parts.append(f"(cat.return_window_days = :{win_key} AND s.delivered_date <= :{cutoff_key})")
+    clause = "AND s.delivered_date IS NOT NULL AND (" + " OR ".join(parts) + ")"
+    joins = (
+        "JOIN shipments s ON s.order_id = v.order_id "
+        "JOIN categories cat ON cat.code = v.category_code"
+    )
+    return joins, clause
+
+
 def analyze_root_causes(
     conn: Connection,
     *,
@@ -65,8 +94,14 @@ def analyze_root_causes(
     dimension: str = "style_code",
     min_sample: int = 30,
     brand_code: str | None = None,
+    mature_only: bool = False,
 ) -> dict[str, Any]:
-    """Detect statistically significant deviations and rank excess return contributors."""
+    """Detect statistically significant deviations and rank excess return contributors.
+
+    When ``mature_only=True``, excludes items whose category return window
+    (``delivered_date + return_window_days``) has not elapsed by ``current_end``,
+    preventing right-censoring bias from making fresh batches look artificially healthy.
+    """
     if dimension not in DIMENSION_SQL:
         dimension = "style_code"
     label_expr, key_expr = DIMENSION_SQL[dimension]
@@ -81,6 +116,56 @@ def analyze_root_causes(
     if brand_code:
         params["brand_code"] = brand_code
 
+    maturity_joins, maturity_filter = _build_maturity_clause(conn, current_end, params)
+
+    # Always count how many recent items are still inside their return window so the UI can warn.
+    immature_row = (
+        conn.execute(
+            text(
+                f"""
+                SELECT COUNT(*) AS total_curr,
+                       SUM(CASE WHEN NOT (
+                           s.delivered_date IS NOT NULL
+                           AND s.delivered_date <= :max_check_cutoff
+                       ) THEN 1 ELSE 0 END) AS rough_immature
+                FROM vw_order_unit_economics v
+                {maturity_joins}
+                WHERE v.order_status = 'delivered'
+                  AND v.order_date BETWEEN :c_start AND :c_end
+                  {extra_filter}
+                """
+            ),
+            {
+                **params,
+                "max_check_cutoff": (current_end - timedelta(days=14)).isoformat(),
+            },
+        )
+        .mappings()
+        .one()
+    )
+    mature_curr_count = (
+        conn.execute(
+            text(
+                f"""
+                SELECT COUNT(*) AS n
+                FROM vw_order_unit_economics v
+                {maturity_joins}
+                WHERE v.order_status = 'delivered'
+                  AND v.order_date BETWEEN :c_start AND :c_end
+                  {extra_filter}
+                  {maturity_filter}
+                """
+            ),
+            params,
+        ).scalar_one()
+        or 0
+    )
+    total_curr_count = int(immature_row["total_curr"] or 0)
+    immature_items_count = max(0, total_curr_count - int(mature_curr_count))
+
+    active_joins = maturity_joins if mature_only else ""
+    active_maturity_filter = maturity_filter if mature_only else ""
+
     overall_rows = (
         conn.execute(
             text(
@@ -94,12 +179,14 @@ def analyze_root_causes(
                     SUM(v.is_returned) AS k,
                     COALESCE(SUM(v.net_return_economic_loss), 0) AS total_loss
                 FROM vw_order_unit_economics v
+                {active_joins}
                 WHERE v.order_status = 'delivered'
                   AND (
                     v.order_date BETWEEN :b_start AND :b_end
                     OR v.order_date BETWEEN :c_start AND :c_end
                   )
                   {extra_filter}
+                  {active_maturity_filter}
                 GROUP BY win
                 """
             ),
@@ -135,12 +222,14 @@ def analyze_root_causes(
                     COALESCE(SUM(v.net_return_economic_loss), 0) AS loss_inr,
                     AVG(v.delay_days) AS avg_delay
                 FROM vw_order_unit_economics v
+                {active_joins}
                 WHERE v.order_status = 'delivered'
                   AND (
                     v.order_date BETWEEN :b_start AND :b_end
                     OR v.order_date BETWEEN :c_start AND :c_end
                   )
                   {extra_filter}
+                  {active_maturity_filter}
                 GROUP BY seg_key, seg_label, win
                 """
             ),
@@ -223,6 +312,10 @@ def analyze_root_causes(
         "baseline_window": f"{baseline_start} → {baseline_end}",
         "current_window": f"{current_start} → {current_end}",
         "min_sample": min_sample,
+        "mature_only": mature_only,
+        "as_of_date": current_end.isoformat(),
+        "immature_items_count": immature_items_count,
+        "excluded_immature_items": immature_items_count if mature_only else 0,
         "skipped_low_volume_segments": skipped_low_volume,
         "overall": {
             "baseline_n": b_n,
@@ -467,4 +560,133 @@ def drilldown_segment_evidence(
             }
             for rv in reviews
         ],
+    }
+
+
+LAG_CHECKPOINTS = (1, 3, 5, 7, 10, 14)
+
+
+def compute_return_lag_curve(
+    conn: Connection,
+    *,
+    baseline_start: date = date(2026, 7, 1),
+    baseline_end: date = date(2026, 9, 30),
+    current_start: date = date(2026, 10, 1),
+    current_end: date = date(2026, 12, 28),
+    brand_code: str | None = None,
+) -> dict[str, Any]:
+    """Compare apples-to-apples cumulative return velocity at D+1, D+3, D+5, D+7, D+10, D+14.
+
+    At each checkpoint ``d``, only delivered items with at least ``d`` elapsed days
+    (``delivered_date <= current_end - d``) enter the denominator, eliminating
+    right-censoring bias when evaluating recent batches early.
+    """
+    extra_filter = "AND v.brand_code = :brand_code" if brand_code else ""
+    params: dict[str, Any] = {
+        "b_start": baseline_start.isoformat(),
+        "b_end": baseline_end.isoformat(),
+        "c_start": current_start.isoformat(),
+        "c_end": current_end.isoformat(),
+    }
+    if brand_code:
+        params["brand_code"] = brand_code
+
+    select_parts: list[str] = []
+    for d in LAG_CHECKPOINTS:
+        ck = f"lag_cutoff_{d}"
+        params[ck] = (current_end - timedelta(days=d)).isoformat()
+        select_parts.append(
+            f"SUM(CASE WHEN s.delivered_date <= :{ck} THEN 1 ELSE 0 END) AS n_{d}, "
+            f"SUM(CASE WHEN s.delivered_date <= :{ck} AND v.is_returned = 1 "
+            f"AND v.days_after_delivery <= {d} THEN 1 ELSE 0 END) AS k_{d}"
+        )
+
+    rows = (
+        conn.execute(
+            text(
+                f"""
+                SELECT
+                    CASE
+                        WHEN v.order_date BETWEEN :b_start AND :b_end THEN 'baseline'
+                        WHEN v.order_date BETWEEN :c_start AND :c_end THEN 'current'
+                    END AS win,
+                    COUNT(*) AS total_curr,
+                    {", ".join(select_parts)}
+                FROM vw_order_unit_economics v
+                JOIN shipments s ON s.order_id = v.order_id
+                WHERE v.order_status = 'delivered'
+                  AND s.delivered_date IS NOT NULL
+                  AND (
+                    v.order_date BETWEEN :b_start AND :b_end
+                    OR v.order_date BETWEEN :c_start AND :c_end
+                  )
+                  {extra_filter}
+                GROUP BY win
+                """
+            ),
+            params,
+        )
+        .mappings()
+        .all()
+    )
+    by_win = {str(r["win"]): dict(r) for r in rows if r["win"]}
+    b_row = by_win.get("baseline", {})
+    c_row = by_win.get("current", {})
+
+    points: list[dict[str, Any]] = []
+    for d in LAG_CHECKPOINTS:
+        bn = int(b_row.get(f"n_{d}") or 0)
+        bk = int(b_row.get(f"k_{d}") or 0)
+        cn = int(c_row.get(f"n_{d}") or 0)
+        ck = int(c_row.get(f"k_{d}") or 0)
+        br = (bk / bn * 100.0) if bn else 0.0
+        cr = (ck / cn * 100.0) if cn else 0.0
+        points.append(
+            {
+                "day": d,
+                "label": f"D+{d}",
+                "baseline_n": bn,
+                "baseline_returns": bk,
+                "baseline_rate_pct": round(br, 2),
+                "current_n": cn,
+                "current_returns": ck,
+                "current_rate_pct": round(cr, 2),
+                "delta_pp": round(cr - br, 2),
+            }
+        )
+
+    total_current = int(c_row.get("total_curr") or 0)
+    mature_14 = int(c_row.get("n_14") or 0)
+    immature_14 = max(0, total_current - mature_14)
+
+    d3 = next((p for p in points if p["day"] == 3), None)
+    d7 = next((p for p in points if p["day"] == 7), None)
+    if d3 and d7:
+        if d3["delta_pp"] > 1.0 or d7["delta_pp"] > 1.0:
+            summary = (
+                f"Early warning confirmed: by Day 3 returns are already {d3['delta_pp']:+.2f} pts "
+                f"vs normal, and {d7['delta_pp']:+.2f} pts by Day 7 — even before the full 14-day "
+                "return window closes."
+            )
+        elif d3["delta_pp"] < -1.0 and d7["delta_pp"] < -1.0:
+            summary = (
+                f"Returns are trending lower early ({d3['delta_pp']:+.2f} pts by Day 3, "
+                f"{d7['delta_pp']:+.2f} pts by Day 7) on matched-age orders."
+            )
+        else:
+            summary = (
+                f"Early return pace is close to normal ({d3['delta_pp']:+.2f} pts at Day 3, "
+                f"{d7['delta_pp']:+.2f} pts at Day 7) on matched-age orders."
+            )
+    else:
+        summary = "Insufficient delivered orders to compute early return velocity."
+
+    return {
+        "brand_code": brand_code or "ALL",
+        "as_of_date": current_end.isoformat(),
+        "baseline_window": f"{baseline_start} → {baseline_end}",
+        "current_window": f"{current_start} → {current_end}",
+        "immature_within_14d": immature_14,
+        "points": points,
+        "summary": summary,
     }

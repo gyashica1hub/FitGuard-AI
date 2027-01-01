@@ -1,11 +1,14 @@
 "use client";
 
-import { Activity, AlertTriangle, SearchCheck, Star } from "lucide-react";
+import { Activity, AlertTriangle, Clock, SearchCheck, ShieldCheck, Star } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
   Bar,
   BarChart,
   CartesianGrid,
+  Legend,
+  Line,
+  LineChart,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -20,9 +23,11 @@ import {
   fetchDrilldownEvidence,
   fetchMixDecomposition,
   fetchRcaAnalysis,
+  fetchReturnLagCurve,
   type DrilldownEvidenceResponse,
   type MixDecompositionResponse,
   type RcaAnalyzeResponse,
+  type ReturnLagCurveResponse,
 } from "@/lib/rca-api";
 
 const TOOLTIP_STYLE = {
@@ -48,6 +53,9 @@ const DIMENSIONS = [
 export function RootCauseClient() {
   const [dimension, setDimension] = useState("style_code");
   const [minSample, setMinSample] = useState(30);
+  const [matureOnly, setMatureOnly] = useState(true);
+  const [lagBrand, setLagBrand] = useState("ALL");
+  const [lagData, setLagData] = useState<ReturnLagCurveResponse | null>(null);
   const [rca, setRca] = useState<RcaAnalyzeResponse | null>(null);
   const [mixBrand, setMixBrand] = useState("BR-MTC");
   const [mixData, setMixData] = useState<MixDecompositionResponse | null>(null);
@@ -57,7 +65,7 @@ export function RootCauseClient() {
 
   useEffect(() => {
     setError(null);
-    fetchRcaAnalysis(dimension, minSample)
+    fetchRcaAnalysis(dimension, minSample, matureOnly)
       .then((res) => {
         setRca(res);
         if (res.contributors[0]) {
@@ -65,7 +73,13 @@ export function RootCauseClient() {
         }
       })
       .catch((err) => setError(err instanceof Error ? err.message : "Failed to load RCA."));
-  }, [dimension, minSample]);
+  }, [dimension, minSample, matureOnly]);
+
+  useEffect(() => {
+    fetchReturnLagCurve(lagBrand)
+      .then(setLagData)
+      .catch(() => {});
+  }, [lagBrand]);
 
   useEffect(() => {
     fetchMixDecomposition(mixBrand, "payment_group")
@@ -122,8 +136,49 @@ export function RootCauseClient() {
               { value: "150", label: "Min 150 orders" },
             ]}
           />
+          <button
+            type="button"
+            onClick={() => setMatureOnly((prev) => !prev)}
+            title="Wait for each category's full 10–14 day return window before scoring a batch, so brand-new deliveries don't make return rates look artificially low."
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition ${
+              matureOnly
+                ? "border-[var(--accent-primary)]/50 bg-[var(--accent-soft)] text-[var(--accent-primary)]"
+                : "border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            }`}
+          >
+            <ShieldCheck className="h-3.5 w-3.5" />
+            <span>Mature Orders Only: {matureOnly ? "On" : "Off"}</span>
+          </button>
         </div>
       </div>
+
+      {rca && rca.immature_items_count > 0 && (
+        <div
+          className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-2.5 text-xs ${
+            matureOnly
+              ? "border-semantic-emerald/35 bg-semantic-emerald/10 text-semantic-emerald"
+              : "border-semantic-amber/35 bg-semantic-amber/10 text-semantic-amber"
+          }`}
+        >
+          <span className="inline-flex items-center gap-2">
+            <Clock className="h-3.5 w-3.5 shrink-0" />
+            {matureOnly ? (
+              <span>
+                <strong>Fair Comparison Active:</strong> Holding back{" "}
+                <strong>{rca.immature_items_count.toLocaleString("en-IN")}</strong> recent orders
+                still inside their 10–14 day return window (as of {rca.as_of_date}).
+              </span>
+            ) : (
+              <span>
+                <strong>Heads up:</strong>{" "}
+                <strong>{rca.immature_items_count.toLocaleString("en-IN")}</strong> recent orders
+                are still inside their return window — return rates for new items may look lower
+                than final numbers.
+              </span>
+            )}
+          </span>
+        </div>
+      )}
 
       {error && (
         <div className="glass-panel flex items-center gap-2 rounded-2xl p-4 text-xs text-semantic-rose">
@@ -315,6 +370,126 @@ export function RootCauseClient() {
           )}
         </section>
       </div>
+
+      {/* Return Speed Lag Curve (Day 1 to Day 14 — Right-Censoring Safe) */}
+      <section className="glass-panel rounded-3xl p-6">
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="emerald">
+                <Clock className="h-3.5 w-3.5" />
+                Matched-Age Comparison
+              </Badge>
+            </div>
+            <h2 className="font-display text-base font-semibold text-[var(--text-primary)]">
+              Return Speed Curve (Day 1 to Day 14 After Delivery)
+            </h2>
+            <p className="max-w-2xl text-xs text-[var(--text-secondary)]">
+              Even before a fresh batch finishes its full 14-day return window, this compares Day-3
+              and Day-7 return rates against past Day-3 and Day-7 averages — catching sizing issues
+              early without undercounting new orders.
+            </p>
+          </div>
+          <CustomSelect
+            ariaLabel="Return speed brand"
+            value={lagBrand}
+            onChange={setLagBrand}
+            className="min-w-[190px]"
+            triggerClassName="bg-[var(--surface-card)]"
+            options={[
+              { value: "ALL", label: "All Brands" },
+              { value: "BR-URS", label: "UrbanSutra (Sizing)" },
+              { value: "BR-MTC", label: "Mitti & Co." },
+              { value: "BR-KYT", label: "Kaya Thread" },
+              { value: "BR-DCD", label: "Deccan Drape" },
+              { value: "BR-NRW", label: "NoirWeave" },
+              { value: "BR-VSL", label: "Vastra Loom" },
+            ]}
+          />
+        </div>
+
+        {lagData && (
+          <div className="grid gap-6 lg:grid-cols-12">
+            <div className="space-y-3 lg:col-span-5">
+              <div className="grid grid-cols-3 gap-3 text-center">
+                {[3, 7, 14].map((day) => {
+                  const pt = lagData.points.find((p) => p.day === day);
+                  if (!pt) return null;
+                  return (
+                    <div
+                      key={day}
+                      className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)]/70 p-3"
+                    >
+                      <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+                        Day {day}
+                      </p>
+                      <p className="mt-0.5 font-mono text-lg font-bold text-[var(--text-primary)]">
+                        {pt.current_rate_pct}%
+                      </p>
+                      <p
+                        className={`font-mono text-[10px] font-semibold ${
+                          pt.delta_pp > 0 ? "text-semantic-rose" : "text-semantic-emerald"
+                        }`}
+                      >
+                        {pt.delta_pp > 0 ? "+" : ""}
+                        {pt.delta_pp} pts
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)]/70 p-3.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                {lagData.summary}
+              </p>
+              <p className="text-[10px] text-[var(--text-secondary)]">
+                Only orders that have had at least <em>d</em> full days since delivery are counted
+                at each Day <em>d</em> checkpoint (
+                {lagData.immature_within_14d.toLocaleString("en-IN")} recent items still inside Day
+                14).
+              </p>
+            </div>
+
+            <div className="h-56 w-full lg:col-span-7">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={lagData.points} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(168,162,158,0.16)" />
+                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#9E9390" }} />
+                  <YAxis
+                    tickFormatter={(v) => `${v}%`}
+                    tick={{ fontSize: 11, fill: "#9E9390" }}
+                    width={46}
+                  />
+                  <Tooltip
+                    contentStyle={TOOLTIP_STYLE}
+                    formatter={(val, name) => [
+                      `${Number(val ?? 0).toFixed(2)}%`,
+                      String(name ?? ""),
+                    ]}
+                  />
+                  <Legend wrapperStyle={{ fontSize: "11px" }} />
+                  <Line
+                    type="monotone"
+                    dataKey="baseline_rate_pct"
+                    name="Before (Normal)"
+                    stroke="#F97316"
+                    strokeWidth={2}
+                    strokeDasharray="5 4"
+                    dot={{ r: 3 }}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="current_rate_pct"
+                    name="Now (Recent)"
+                    stroke="#F43F8C"
+                    strokeWidth={2.5}
+                    dot={{ r: 4 }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        )}
+      </section>
 
       {/* Kitagawa Mix-Shift vs Rate-Change Decomposition */}
       <section className="glass-panel rounded-3xl p-6">

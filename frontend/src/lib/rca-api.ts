@@ -30,6 +30,10 @@ export interface RcaAnalyzeResponse {
   baseline_window: string;
   current_window: string;
   min_sample: number;
+  mature_only: boolean;
+  as_of_date: string;
+  immature_items_count: number;
+  excluded_immature_items: number;
   skipped_low_volume_segments: number;
   overall: {
     baseline_n: number;
@@ -67,6 +71,28 @@ export interface MixDecompositionResponse {
     mix_effect_pp: number;
     rate_effect_pp: number;
   }[];
+}
+
+export interface LagCurvePoint {
+  day: number;
+  label: string;
+  baseline_n: number;
+  baseline_returns: number;
+  baseline_rate_pct: number;
+  current_n: number;
+  current_returns: number;
+  current_rate_pct: number;
+  delta_pp: number;
+}
+
+export interface ReturnLagCurveResponse {
+  brand_code: string;
+  as_of_date: string;
+  baseline_window: string;
+  current_window: string;
+  immature_within_14d: number;
+  points: LagCurvePoint[];
+  summary: string;
 }
 
 export interface DrilldownEvidenceResponse {
@@ -113,8 +139,18 @@ async function getJson<T>(path: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-export function fetchRcaAnalysis(dimension: string, minSample = 30): Promise<RcaAnalyzeResponse> {
-  return getJson(`/rca/analyze?dimension=${encodeURIComponent(dimension)}&min_sample=${minSample}`);
+export function fetchRcaAnalysis(
+  dimension: string,
+  minSample = 30,
+  matureOnly = false
+): Promise<RcaAnalyzeResponse> {
+  return getJson(
+    `/rca/analyze?dimension=${encodeURIComponent(dimension)}&min_sample=${minSample}&mature_only=${matureOnly}`
+  );
+}
+
+export function fetchReturnLagCurve(brandCode = "ALL"): Promise<ReturnLagCurveResponse> {
+  return getJson(`/rca/lag-curve?brand_code=${encodeURIComponent(brandCode)}`);
 }
 
 export function fetchMixDecomposition(
